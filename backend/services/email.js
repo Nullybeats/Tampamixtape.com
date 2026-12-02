@@ -1,9 +1,10 @@
 const nodemailer = require('nodemailer');
-const sgMail = require('@sendgrid/mail');
+const { Resend } = require('resend');
 
-// Initialize SendGrid if API key is provided
-if (process.env.SENDGRID_API_KEY) {
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+// Initialize Resend if API key is provided
+let resend = null;
+if (process.env.RESEND_API_KEY) {
+  resend = new Resend(process.env.RESEND_API_KEY);
 }
 
 // Create SMTP transporter (fallback)
@@ -25,8 +26,8 @@ function getTransporter() {
   return transporter;
 }
 
-// Use SendGrid FROM email or SMTP FROM email
-const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || process.env.SMTP_FROM_EMAIL || 'noreply@tampamixtape.com';
+// Use Resend FROM email or SMTP FROM email
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.SMTP_FROM_EMAIL || 'noreply@tampamixtape.com';
 const CONTACT_RECIPIENT = process.env.CONTACT_RECIPIENT_EMAIL || 'contact@tampamixtape.com';
 
 // Brand colors
@@ -99,24 +100,24 @@ function getButton(text, url, color = BRAND.primary) {
 }
 
 /**
- * Check if email service is configured (SendGrid preferred, SMTP fallback)
+ * Check if email service is configured (Resend preferred, SMTP fallback)
  */
 function isConfigured() {
-  return !!(process.env.SENDGRID_API_KEY || (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS));
+  return !!(process.env.RESEND_API_KEY || (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS));
 }
 
 /**
- * Check if SendGrid is configured
+ * Check if Resend is configured
  */
-function useSendGrid() {
-  return !!process.env.SENDGRID_API_KEY;
+function useResend() {
+  return !!resend;
 }
 
 /**
- * Send email via SendGrid or SMTP
+ * Send email via Resend or SMTP
  */
 async function sendEmail(mailOptions) {
-  if (useSendGrid()) {
+  if (useResend()) {
     const msg = {
       to: mailOptions.to,
       from: mailOptions.from,
@@ -127,7 +128,10 @@ async function sendEmail(mailOptions) {
     if (mailOptions.replyTo) {
       msg.replyTo = mailOptions.replyTo;
     }
-    await sgMail.send(msg);
+    const { error } = await resend.emails.send(msg);
+    if (error) {
+      throw new Error(`Resend error: ${error.message || JSON.stringify(error)}`);
+    }
   } else if (getTransporter()) {
     await getTransporter().sendMail(mailOptions);
   } else {
