@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const prisma = require('../services/db');
 const appleMusic = require('../services/applemusic');
 const emailService = require('../services/email');
+const { ensureFanUsername } = require('../services/username');
 const { syncSingleArtist, runSync, isSyncInProgress } = require('../services/scheduler');
 
 const router = express.Router();
@@ -123,6 +124,17 @@ router.get('/users', requireAdmin, async (req, res) => {
       }),
       prisma.user.count({ where }),
     ]);
+
+    // Make sure every fan in the list has a handle so the admin can open /fan/<username>
+    for (const u of users) {
+      if (u.role === 'USER' && !u.username) {
+        try {
+          u.username = await ensureFanUsername(u);
+        } catch (err) {
+          console.error('Fan username backfill failed:', err.message);
+        }
+      }
+    }
 
     // Add computed accountType field and strip password
     const usersWithType = users.map(({ password, ...u }) => ({
