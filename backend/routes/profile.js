@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const prisma = require('../services/db');
 const appleMusic = require('../services/applemusic');
 const events = require('../services/events');
-const { normalizeUsername } = require('../services/username');
+const { normalizeUsername, ensureFanUsername } = require('../services/username');
 
 const router = express.Router();
 
@@ -104,6 +104,8 @@ router.get('/:slug', async (req, res) => {
         id: true,
         email: true,
         password: true,
+        name: true,
+        username: true,
         artistName: true,
         profileSlug: true,
         bio: true,
@@ -136,6 +138,15 @@ router.get('/:slug', async (req, res) => {
       return res.status(404).json({ error: 'Profile not found' });
     }
 
+    // Fan accounts never render the artist layout — send them to /fan/<username>
+    if (user.role === 'USER') {
+      const fanUsername = await ensureFanUsername(user);
+      if (!fanUsername) {
+        return res.status(404).json({ error: 'Profile not found' });
+      }
+      return res.json({ redirectTo: `/fan/${fanUsername}` });
+    }
+
     // Derive verified/claimed status, then strip sensitive fields before responding.
     // A profile counts as claimed once it has a real password AND the email is no
     // longer the placeholder used for admin-managed (unclaimed) profiles.
@@ -144,6 +155,8 @@ router.get('/:slug', async (req, res) => {
       !user.email.endsWith('@managed.tampamixtape.local');
     delete user.email;
     delete user.password;
+    delete user.name;
+    delete user.username;
     user.isClaimed = isClaimed;
 
     // Total platform likes across all of this artist's tracks

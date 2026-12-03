@@ -95,6 +95,7 @@ router.get('/users', requireAdmin, async (req, res) => {
           name: true,
           artistName: true,
           profileSlug: true,
+          username: true,
           avatar: true,
           role: true,
           status: true,
