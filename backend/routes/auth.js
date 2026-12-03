@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../services/db');
+const emailService = require('../services/email');
 const {
   normalizeUsername,
   isValidUsername,
@@ -155,6 +156,12 @@ router.post('/register', async (req, res) => {
     const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, {
       expiresIn: JWT_EXPIRES_IN,
     });
+
+    // Welcome email (fire-and-forget — never blocks or fails signup)
+    const welcome = user.role === 'ARTIST'
+      ? emailService.sendArtistWelcomeEmail({ email: user.email, artistName: user.artistName })
+      : emailService.sendFanWelcomeEmail({ email: user.email, name: user.name, username: user.username });
+    welcome.catch(err => console.error('Welcome email failed:', err.message));
 
     res.status(201).json({
       token,

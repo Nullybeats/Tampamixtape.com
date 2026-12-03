@@ -718,6 +718,209 @@ We appreciate your interest in the Tampa Bay music scene.
   }
 }
 
+// Escape user-supplied values before placing them in email HTML
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Shared shell for the welcome emails: header, hero block, body, footer
+function renderWelcomeEmail({ emoji, heading, subheading, intro, button, listTitle, listItems, closing }) {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background: ${BRAND.dark}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+  <div style="max-width: 600px; margin: 0 auto; background: ${BRAND.darkGray};">
+    ${getEmailHeader()}
+
+    <div style="padding: 40px 30px;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: ${BRAND.success}20; border-radius: 50%; padding: 15px; margin-bottom: 15px;">
+          <span style="font-size: 32px;">${emoji}</span>
+        </div>
+        <h2 style="color: ${BRAND.success}; margin: 0 0 10px 0; font-size: 24px;">${heading}</h2>
+        <p style="color: ${BRAND.textMuted}; margin: 0; font-size: 16px;">${subheading}</p>
+      </div>
+
+      <p style="color: ${BRAND.text}; font-size: 15px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
+        ${intro}
+      </p>
+
+      ${button ? `<div style="text-align: center; margin-bottom: 30px;">${getButton(button.text, button.url)}</div>` : ''}
+
+      <div style="background: ${BRAND.dark}; border-radius: 12px; padding: 25px;">
+        <h3 style="color: ${BRAND.text}; margin: 0 0 15px 0; font-size: 16px;">${listTitle}</h3>
+        <ul style="color: ${BRAND.textMuted}; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8;">
+          ${listItems.map((item) => `<li>${item}</li>`).join('\n          ')}
+        </ul>
+      </div>
+
+      <p style="color: ${BRAND.textMuted}; text-align: center; margin-top: 30px; font-size: 14px;">
+        ${closing}
+      </p>
+    </div>
+
+    ${getEmailFooter()}
+  </div>
+</body>
+</html>
+  `.trim();
+}
+
+async function sendWelcomeEmail(label, mailOptions) {
+  if (!isConfigured()) {
+    console.log(`Email not configured, skipping ${label}`);
+    return { success: false, reason: 'not_configured' };
+  }
+  try {
+    await sendEmail(mailOptions);
+    console.log(`${label} sent to ${mailOptions.to}`);
+    return { success: true };
+  } catch (error) {
+    console.error(`Failed to send ${label}:`, error.message);
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Welcome a new fan right after signup
+ */
+async function sendFanWelcomeEmail({ email, name, username }) {
+  const displayName = name || 'there';
+  const profileUrl = username ? `https://tampamixtape.com/fan/${username}` : 'https://tampamixtape.com';
+  const items = [
+    'Browse Tampa Bay artists and the Hot 100',
+    'Heart the songs you love to build your liked songs',
+    'Follow artists to keep up with their new releases',
+    'Share your fan page with friends',
+  ];
+
+  return sendWelcomeEmail('Fan welcome email', {
+    from: `Tampa Mixtape <${FROM_EMAIL}>`,
+    to: email,
+    subject: 'Welcome to Tampa Mixtape',
+    text: `
+Welcome to Tampa Mixtape, ${displayName}!
+
+Your fan account is ready. Tampa Mixtape is where Tampa Bay's music gets discovered.
+
+Here's what you can do:
+${items.map((i) => `- ${i}`).join('\n')}
+
+Start discovering: https://tampamixtape.com/artists
+${username ? `Your fan page: ${profileUrl}` : ''}
+
+- The Tampa Mixtape Team
+    `.trim(),
+    html: renderWelcomeEmail({
+      emoji: '🎧',
+      heading: 'Welcome to Tampa Mixtape',
+      subheading: `Good to have you, <strong style="color: ${BRAND.text};">${escapeHtml(displayName)}</strong>`,
+      intro: `Your fan account is ready. Tampa Mixtape is where Tampa Bay's music gets discovered.`,
+      button: { text: 'Start Discovering', url: 'https://tampamixtape.com/artists' },
+      listTitle: "Here's what you can do:",
+      listItems: items,
+      closing: username
+        ? `Your fan page lives at <a href="${profileUrl}" style="color: ${BRAND.primary}; text-decoration: none;">tampamixtape.com/fan/${escapeHtml(username)}</a>`
+        : 'Welcome to the Tampa Bay music community.',
+    }),
+  });
+}
+
+/**
+ * Welcome a new artist right after they apply (account is pending review)
+ */
+async function sendArtistWelcomeEmail({ email, artistName }) {
+  const displayName = artistName || 'there';
+  const items = [
+    'Our team reviews your application',
+    "You'll get an email as soon as there's a decision",
+    'Once approved, you can log in, finish your profile, and connect Apple Music',
+  ];
+
+  return sendWelcomeEmail('Artist welcome email', {
+    from: `Tampa Mixtape <${FROM_EMAIL}>`,
+    to: email,
+    subject: `Welcome to Tampa Mixtape, ${displayName} — application received`,
+    text: `
+Welcome to Tampa Mixtape, ${displayName}!
+
+Thanks for applying for an artist account. We've received your application and it's now pending review.
+
+What happens next:
+${items.map((i) => `- ${i}`).join('\n')}
+
+Questions? https://tampamixtape.com/contact
+
+- The Tampa Mixtape Team
+    `.trim(),
+    html: renderWelcomeEmail({
+      emoji: '🎤',
+      heading: 'Application Received',
+      subheading: `Welcome to Tampa Mixtape, <strong style="color: ${BRAND.text};">${escapeHtml(displayName)}</strong>`,
+      intro: `Thanks for applying for an artist account. We've received your application and it's now pending review.`,
+      button: null,
+      listTitle: 'What happens next:',
+      listItems: items,
+      closing: `Questions? <a href="https://tampamixtape.com/contact" style="color: ${BRAND.primary}; text-decoration: none;">Get in touch</a>.`,
+    }),
+  });
+}
+
+/**
+ * Welcome an account that was just given admin access
+ */
+async function sendAdminWelcomeEmail({ email, name }) {
+  const displayName = name || 'there';
+  const items = [
+    'Review artist applications and profile claims',
+    'Manage users, roles, and artist profiles',
+    'Monitor syncs and site analytics',
+    'Update site settings',
+  ];
+
+  return sendWelcomeEmail('Admin welcome email', {
+    from: `Tampa Mixtape <${FROM_EMAIL}>`,
+    to: email,
+    subject: 'You now have admin access to Tampa Mixtape',
+    text: `
+Hi ${displayName},
+
+Your Tampa Mixtape account has been given admin access.
+
+From the admin dashboard you can:
+${items.map((i) => `- ${i}`).join('\n')}
+
+Admin dashboard: https://tampamixtape.com/admin
+
+If you weren't expecting this, reply to let us know.
+
+- The Tampa Mixtape Team
+    `.trim(),
+    html: renderWelcomeEmail({
+      emoji: '🛠️',
+      heading: 'Welcome to the Team',
+      subheading: `You now have admin access, <strong style="color: ${BRAND.text};">${escapeHtml(displayName)}</strong>`,
+      intro: 'Your Tampa Mixtape account has been given admin access. Log in with your usual email and password.',
+      button: { text: 'Open Admin Dashboard', url: 'https://tampamixtape.com/admin' },
+      listTitle: 'From the admin dashboard you can:',
+      listItems: items,
+      closing: "If you weren't expecting this, let us know right away.",
+    }),
+  });
+}
+
+/**
+ * Send admin alert for critical system events (e.g., sync failures)
+ */
 async function sendAdminAlert({ subject, message }) {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) {
@@ -756,5 +959,8 @@ module.exports = {
   sendClaimRejectedEmail,
   sendArtistApplicationApprovedEmail,
   sendArtistApplicationRejectedEmail,
+  sendFanWelcomeEmail,
+  sendArtistWelcomeEmail,
+  sendAdminWelcomeEmail,
   sendAdminAlert,
 };
