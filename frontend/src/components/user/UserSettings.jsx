@@ -482,10 +482,10 @@ export function UserSettings() {
                   <div className="text-sm text-muted-foreground flex items-center gap-2">
                     Profile URL:
                     <button
-                      onClick={() => navigate(`/${user?.profileSlug}`)}
+                      onClick={() => navigate(user?.role === 'USER' ? `/fan/${user?.username}` : `/${user?.profileSlug}`)}
                       className="text-primary hover:underline font-mono"
                     >
-                      /{user?.profileSlug}
+                      {user?.role === 'USER' ? `/fan/${user?.username}` : `/${user?.profileSlug}`}
                     </button>
                     <ExternalLink className="w-3 h-3 text-muted-foreground" />
                   </div>

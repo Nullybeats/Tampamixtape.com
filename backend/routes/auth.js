@@ -2,6 +2,12 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../services/db');
+const {
+  normalizeUsername,
+  isValidUsername,
+  generateUniqueUsername,
+  ensureFanUsername,
+} = require('../services/username');
 
 const router = express.Router();
 
@@ -107,6 +113,11 @@ router.post('/register', async (req, res) => {
       ? sanitizedArtistName.toLowerCase().replace(/[^a-z0-9]/g, '')
       : null;
 
+    // Fans get a unique handle for their public page at /fan/<username>
+    const username = resolvedAccountType === 'fan'
+      ? await generateUniqueUsername(sanitizedName || email.split('@')[0])
+      : null;
+
     // Fan: role USER, approved immediately. Artist: role ARTIST, pending review.
     const role = resolvedAccountType === 'artist' ? 'ARTIST' : 'USER';
     const status = resolvedAccountType === 'artist' ? 'PENDING' : 'APPROVED';
@@ -121,6 +132,7 @@ router.post('/register', async (req, res) => {
         name: sanitizedName,
         artistName: sanitizedArtistName,
         profileSlug,
+        ...(username && { username }),
         role,
         status,
         accountType: resolvedAccountType,
@@ -152,6 +164,7 @@ router.post('/register', async (req, res) => {
         name: user.name,
         artistName: user.artistName,
         profileSlug: user.profileSlug,
+        username: user.username,
         role: user.role,
         status: user.status,
         avatar: user.avatar,
@@ -235,6 +248,7 @@ router.post('/login', async (req, res) => {
         name: user.name,
         artistName: user.artistName,
         profileSlug: user.profileSlug,
+        username: await ensureFanUsername(user),
         role: user.role,
         status: user.status,
         avatar: user.avatar,
@@ -341,6 +355,7 @@ router.get('/me', async (req, res) => {
         name: true,
         artistName: true,
         profileSlug: true,
+        username: true,
         bio: true,
         avatar: true,
         role: true,
@@ -360,6 +375,11 @@ router.get('/me', async (req, res) => {
 
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Backfill a handle for fans who signed up before usernames existed
+    if (user.role === 'USER' && !user.username) {
+      user.username = await ensureFanUsername(user);
     }
 
     res.json({ user });
@@ -383,7 +403,7 @@ router.patch('/me', async (req, res) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const { artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
+    const { name, username, artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
 
     // Validate region if provided
     const validRegions = ['Tampa Bay', 'St. Pete'];
@@ -404,22 +424,53 @@ router.patch('/me', async (req, res) => {
       }
     }
 
+    // Social links are rendered as public hrefs, so only http(s) URLs are allowed
+    const socialLinks = { instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl };
+    for (const [key, value] of Object.entries(socialLinks)) {
+      if (value && !isValidUrl(value)) {
+        return res.status(400).json({ error: `Invalid ${key}. Links must start with http:// or https://` });
+      }
+    }
+
     // Build update data - only include fields that were provided
     const updateData = {};
+
+    // Fan handle (/fan/<username>) — fans only, must be unique
+    if (username !== undefined) {
+      if (decoded.role !== 'USER') {
+        return res.status(400).json({ error: 'Only fan accounts have a username' });
+      }
+      const normalized = normalizeUsername(username);
+      if (!isValidUsername(normalized)) {
+        return res.status(400).json({ error: 'Username must be 3-30 characters: letters, numbers, and underscores only' });
+      }
+      const taken = await prisma.user.findUnique({ where: { username: normalized }, select: { id: true } });
+      if (taken && taken.id !== decoded.userId) {
+        return res.status(409).json({ error: 'That username is already taken' });
+      }
+      updateData.username = normalized;
+    }
+    if (name !== undefined) {
+      const cleanName = sanitizeString(name, 100);
+      if (!cleanName) {
+        return res.status(400).json({ error: 'Name cannot be empty' });
+      }
+      updateData.name = cleanName;
+    }
     if (avatar !== undefined) updateData.avatar = avatar || null;
     if (artistName !== undefined) updateData.artistName = artistName;
-    if (bio !== undefined) updateData.bio = bio;
+    if (bio !== undefined) updateData.bio = sanitizeString(bio, 1000);
     if (genres !== undefined) {
       updateData.genres = genres;
       // Lock genres when manually edited by user to prevent auto-sync overwrites
       updateData.genresLocked = true;
     }
     if (region !== undefined) updateData.region = region;
-    if (instagramUrl !== undefined) updateData.instagramUrl = instagramUrl;
-    if (twitterUrl !== undefined) updateData.twitterUrl = twitterUrl;
-    if (youtubeUrl !== undefined) updateData.youtubeUrl = youtubeUrl;
-    if (tiktokUrl !== undefined) updateData.tiktokUrl = tiktokUrl;
-    if (websiteUrl !== undefined) updateData.websiteUrl = websiteUrl;
+    if (instagramUrl !== undefined) updateData.instagramUrl = instagramUrl || null;
+    if (twitterUrl !== undefined) updateData.twitterUrl = twitterUrl || null;
+    if (youtubeUrl !== undefined) updateData.youtubeUrl = youtubeUrl || null;
+    if (tiktokUrl !== undefined) updateData.tiktokUrl = tiktokUrl || null;
+    if (websiteUrl !== undefined) updateData.websiteUrl = websiteUrl || null;
 
     const user = await prisma.user.update({
       where: { id: decoded.userId },
@@ -430,6 +481,7 @@ router.patch('/me', async (req, res) => {
         name: true,
         artistName: true,
         profileSlug: true,
+        username: true,
         bio: true,
         avatar: true,
         role: true,
@@ -451,6 +503,9 @@ router.patch('/me', async (req, res) => {
   } catch (error) {
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ error: 'Invalid token' });
+    }
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'That username is already taken' });
     }
     console.error('Update profile error:', error);
     res.status(500).json({ error: 'Failed to update profile' });

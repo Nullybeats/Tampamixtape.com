@@ -14,6 +14,7 @@ model User {
   name          String?
   artistName    String?
   profileSlug   String?  @unique
+  username      String?  @unique // Fan handle — public profile lives at /fan/<username>
   bio           String?
   avatar        String?
   role          Role     @default(USER)

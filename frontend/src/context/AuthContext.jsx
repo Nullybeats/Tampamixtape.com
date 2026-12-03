@@ -600,7 +600,7 @@ export function AuthProvider({ children }) {
       if (!response.ok) {
         return []
       }
-      return data.following || []
+      return data.artists || data.following || []
     } catch (error) {
       console.error('Get following artists error:', error)
       return []
