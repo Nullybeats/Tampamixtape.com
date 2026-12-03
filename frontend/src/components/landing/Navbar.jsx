@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
+import { NotificationBell } from './NotificationBell'
 import {
   BarChart3,
   Menu,
@@ -31,7 +32,6 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replac
 
 export function Navbar({ onAuthClick, onDashboardClick, onLogoClick }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [notificationOpen, setNotificationOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState({ artists: [], releases: [] })
@@ -350,55 +350,35 @@ export function Navbar({ onAuthClick, onDashboardClick, onLogoClick }) {
                   </Button>
                 )}
 
-                {/* Notification Bell */}
-                <div className="relative">
-                  <button
-                    onClick={() => setNotificationOpen(!notificationOpen)}
-                    className="relative p-2 rounded-lg hover:bg-secondary transition-colors"
-                  >
-                    <Bell className="w-5 h-5" />
-                    <span className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full ${
-                      isApproved || isAdmin ? 'bg-green-500' : isPending ? 'bg-yellow-500' : 'bg-red-500'
-                    }`} />
-                  </button>
-
-                  <AnimatePresence>
-                    {notificationOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-72 bg-card border border-border rounded-lg shadow-xl z-50"
-                      >
-                        <div className="p-4 border-b border-border">
-                          <h3 className="text-sm font-semibold">Account Status</h3>
-                        </div>
-                        <div className="p-4">
-                          <div className={`flex items-center gap-3 p-3 rounded-lg ${statusInfo.bgColor}`}>
-                            <statusInfo.icon className={`w-5 h-5 ${statusInfo.color}`} />
-                            <div>
-                              <p className={`text-sm font-medium ${statusInfo.color}`}>
-                                {statusInfo.label}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {isAdmin && 'Full admin access enabled'}
-                                {isApproved && !isAdmin && 'Your account is active and verified'}
-                                {isPending && 'Your application is being reviewed'}
-                                {!isApproved && !isPending && !isAdmin && 'Please contact support'}
-                              </p>
-                            </div>
-                          </div>
-                          {isPending && (
-                            <p className="text-xs text-muted-foreground mt-3">
-                              We typically review applications within 24-48 hours.
-                            </p>
-                          )}
-                        </div>
-                      </motion.div>
+                {/* Notifications (new releases) + account status */}
+                <NotificationBell
+                  dotClassName={isApproved || isAdmin ? 'bg-green-500' : isPending ? 'bg-yellow-500' : 'bg-red-500'}
+                >
+                  <div className="p-4 border-b border-border">
+                    <h3 className="text-sm font-semibold">Account Status</h3>
+                  </div>
+                  <div className="p-4">
+                    <div className={`flex items-center gap-3 p-3 rounded-lg ${statusInfo.bgColor}`}>
+                      <statusInfo.icon className={`w-5 h-5 ${statusInfo.color}`} />
+                      <div>
+                        <p className={`text-sm font-medium ${statusInfo.color}`}>
+                          {statusInfo.label}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {isAdmin && 'Full admin access enabled'}
+                          {isApproved && !isAdmin && 'Your account is active and verified'}
+                          {isPending && 'Your application is being reviewed'}
+                          {!isApproved && !isPending && !isAdmin && 'Please contact support'}
+                        </p>
+                      </div>
+                    </div>
+                    {isPending && (
+                      <p className="text-xs text-muted-foreground mt-3">
+                        We typically review applications within 24-48 hours.
+                      </p>
                     )}
-                  </AnimatePresence>
-                </div>
+                  </div>
+                </NotificationBell>
 
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary">
                   <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center">
@@ -442,6 +422,7 @@ export function Navbar({ onAuthClick, onDashboardClick, onLogoClick }) {
 
           {/* Mobile Search + Menu Buttons */}
           <div className="flex items-center gap-2 md:hidden">
+            <NotificationBell />
             <button
               onClick={() => setSearchOpen(true)}
               className="p-2 rounded-lg hover:bg-secondary transition-colors"

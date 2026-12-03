@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const { PrismaClient } = require('@prisma/client')
 const { authenticateToken } = require('../middleware/auth')
+const { getInterestedArtistIds } = require('../services/releaseNotifier')
 
 const prisma = new PrismaClient()
 
@@ -15,12 +16,8 @@ router.get('/personal', authenticateToken, async (req, res) => {
     const filter = req.query.filter || 'all' // all, releases, photos
     const skip = (page - 1) * limit
 
-    // Get list of artists the user follows
-    const follows = await prisma.follow.findMany({
-      where: { followerId: userId },
-      select: { artistId: true }
-    })
-    const followedArtistIds = follows.map(f => f.artistId)
+    // Artists the user follows, plus artists whose tracks they've liked
+    const followedArtistIds = await getInterestedArtistIds(userId)
 
     // Include the user's own ID to get their releases too
     const artistIds = [...followedArtistIds, userId]
@@ -142,12 +139,8 @@ router.get('/following-activity', authenticateToken, async (req, res) => {
     const userId = req.user.id
     const limit = parseInt(req.query.limit) || 20
 
-    // Get followed artist IDs
-    const follows = await prisma.follow.findMany({
-      where: { followerId: userId },
-      select: { artistId: true }
-    })
-    const followedArtistIds = follows.map(f => f.artistId)
+    // Artists the user follows, plus artists whose tracks they've liked
+    const followedArtistIds = await getInterestedArtistIds(userId)
 
     if (followedArtistIds.length === 0) {
       return res.json({ items: [], message: 'Follow some artists to see their activity' })

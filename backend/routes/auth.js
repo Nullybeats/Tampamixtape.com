@@ -377,6 +377,7 @@ router.get('/me', async (req, res) => {
         youtubeUrl: true,
         tiktokUrl: true,
         websiteUrl: true,
+        emailNotifications: true,
       },
     });
 
@@ -410,7 +411,7 @@ router.patch('/me', async (req, res) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const { name, username, artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
+    const { emailNotifications, name, username, artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
 
     // Validate region if provided
     const validRegions = ['Tampa Bay', 'St. Pete'];
@@ -466,6 +467,7 @@ router.patch('/me', async (req, res) => {
     }
     if (avatar !== undefined) updateData.avatar = avatar || null;
     if (artistName !== undefined) updateData.artistName = artistName;
+    if (typeof emailNotifications === 'boolean') updateData.emailNotifications = emailNotifications;
     if (bio !== undefined) updateData.bio = sanitizeString(bio, 1000);
     if (genres !== undefined) {
       updateData.genres = genres;
@@ -503,6 +505,7 @@ router.patch('/me', async (req, res) => {
         youtubeUrl: true,
         tiktokUrl: true,
         websiteUrl: true,
+        emailNotifications: true,
       },
     });
 

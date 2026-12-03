@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { Switch } from '@/components/ui/switch'
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { AvatarCropModal } from './AvatarCropModal'
+import { formatRelativeDate } from '@/components/feed/utils'
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '')
 
@@ -120,7 +122,7 @@ function TrackRow({ track, index, isOwnProfile, onUnlike }) {
 }
 
 function EditProfileDialog({ open, onOpenChange, profile, onSaved }) {
-  const { token, updateUser } = useAuth()
+  const { token, user, updateUser } = useAuth()
   const [form, setForm] = useState({})
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -132,8 +134,11 @@ function EditProfileDialog({ open, onOpenChange, profile, onSaved }) {
       name: profile.name || '',
       username: profile.username || '',
       bio: profile.bio || '',
+      emailNotifications: user?.emailNotifications !== false,
       ...Object.fromEntries(LINKS.map((l) => [l.key, profile[l.key] || ''])),
     })
+    // Only re-seed the form when the dialog opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, profile])
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -162,6 +167,7 @@ function EditProfileDialog({ open, onOpenChange, profile, onSaved }) {
           name: form.name.trim(),
           username,
           bio: form.bio.trim(),
+          emailNotifications: !!form.emailNotifications,
           ...Object.fromEntries(LINKS.map((l) => [l.key, form[l.key]?.trim() || ''])),
         }),
       })
@@ -240,6 +246,20 @@ function EditProfileDialog({ open, onOpenChange, profile, onSaved }) {
             </div>
           </div>
 
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+            <div>
+              <Label htmlFor="fan-email-notifications">New release emails</Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Email me when artists I follow or have liked drop new music.
+              </p>
+            </div>
+            <Switch
+              id="fan-email-notifications"
+              checked={!!form.emailNotifications}
+              onCheckedChange={(checked) => setForm((f) => ({ ...f, emailNotifications: checked }))}
+            />
+          </div>
+
           {error && <p className="text-sm text-red-400">{error}</p>}
 
           <DialogFooter>
@@ -259,7 +279,7 @@ function EditProfileDialog({ open, onOpenChange, profile, onSaved }) {
 
 export function FanProfilePage({ username }) {
   const navigate = useNavigate()
-  const { user, updateProfile, unlikeTrack } = useAuth()
+  const { user, token, updateProfile, unlikeTrack } = useAuth()
   const [profile, setProfile] = useState(null)
   const [likedTracks, setLikedTracks] = useState([])
   const [following, setFollowing] = useState([])
@@ -267,6 +287,7 @@ export function FanProfilePage({ username }) {
   const [notFound, setNotFound] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [cropImage, setCropImage] = useState(null)
+  const [newReleases, setNewReleases] = useState([])
 
   const isOwnProfile = !!user?.username && user.username === profile?.username
 
@@ -301,6 +322,26 @@ export function FanProfilePage({ username }) {
   useEffect(() => {
     loadProfile()
   }, [loadProfile])
+
+  // New releases from followed / liked artists — only the owner sees this feed
+  useEffect(() => {
+    if (!isOwnProfile || !token) {
+      setNewReleases([])
+      return
+    }
+    let cancelled = false
+    fetch(`${API_URL}/api/feed/following-activity?limit=12`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((response) => (response.ok ? response.json() : { items: [] }))
+      .then((data) => {
+        if (!cancelled) setNewReleases(data.items || [])
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [isOwnProfile, token])
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0]
@@ -477,6 +518,55 @@ export function FanProfilePage({ username }) {
             </a>
           ))}
         </div>
+
+        {/* New releases from followed / liked artists (owner only) */}
+        {isOwnProfile && (
+          <section className="mt-6">
+            <h2 className="mb-3 font-display text-xl font-bold">New from artists you follow</h2>
+            {newReleases.length === 0 ? (
+              <p className="rounded-xl border border-white/[0.06] px-4 py-6 text-sm text-muted-foreground">
+                Follow artists or like their songs, and their new releases will show up here.
+              </p>
+            ) : (
+              <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {newReleases.map((release) => (
+                  <button
+                    key={release.id}
+                    type="button"
+                    onClick={() => {
+                      if (release.releaseData?.appleMusicUrl) {
+                        window.open(release.releaseData.appleMusicUrl, '_blank', 'noopener')
+                      } else if (release.artistSlug) {
+                        navigate(`/${release.artistSlug}`)
+                      }
+                    }}
+                    className="group w-36 shrink-0 text-left"
+                  >
+                    {release.image ? (
+                      <img
+                        src={release.image}
+                        alt=""
+                        className="h-36 w-36 rounded-lg object-cover transition-transform group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-36 w-36 items-center justify-center rounded-lg bg-secondary">
+                        <Music className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                    )}
+                    <p className="mt-2 truncate text-sm font-medium group-hover:text-primary transition-colors">
+                      {release.releaseData?.name}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{release.artistName}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[release.releaseData?.type, formatRelativeDate(release.timestamp)].filter(Boolean).join(' · ')}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Following */}
         {following.length > 0 && (

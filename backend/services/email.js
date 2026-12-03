@@ -128,6 +128,9 @@ async function sendEmail(mailOptions) {
     if (mailOptions.replyTo) {
       msg.replyTo = mailOptions.replyTo;
     }
+    if (mailOptions.headers) {
+      msg.headers = mailOptions.headers;
+    }
     const { error } = await resend.emails.send(msg);
     if (error) {
       throw new Error(`Resend error: ${error.message || JSON.stringify(error)}`);
@@ -921,6 +924,91 @@ If you weren't expecting this, reply to let us know.
 /**
  * Send admin alert for critical system events (e.g., sync failures)
  */
+/**
+ * Digest email: artists a fan follows (or has liked) dropped new music
+ */
+async function sendNewReleasesEmail({ email, name, releases, unsubscribeUrl }) {
+  if (!releases || releases.length === 0) return { success: false, reason: 'no_releases' };
+
+  const first = releases[0];
+  const artistNames = [...new Set(releases.map((r) => r.artistName))];
+  const subject = releases.length === 1
+    ? `${first.artistName} just dropped "${first.title}"`
+    : artistNames.length === 1
+      ? `${first.artistName} just dropped ${releases.length} new releases`
+      : `New music from ${artistNames[0]} and ${artistNames.length - 1} more`;
+
+  const linkFor = (r) => r.url || (r.artistSlug ? `https://tampamixtape.com/${r.artistSlug}` : 'https://tampamixtape.com/releases');
+
+  const rows = releases.map((r) => `
+        <tr>
+          <td style="padding: 10px 0; width: 72px; vertical-align: middle;">
+            ${r.image
+              ? `<img src="${escapeHtml(r.image)}" alt="" width="60" height="60" style="width: 60px; height: 60px; border-radius: 8px; display: block;" />`
+              : `<div style="width: 60px; height: 60px; border-radius: 8px; background: ${BRAND.lightGray};"></div>`}
+          </td>
+          <td style="padding: 10px 0; vertical-align: middle;">
+            <a href="${escapeHtml(linkFor(r))}" style="color: ${BRAND.text}; text-decoration: none; font-size: 16px; font-weight: 600;">${escapeHtml(r.title)}</a>
+            <div style="color: ${BRAND.textMuted}; font-size: 14px; margin-top: 2px;">${escapeHtml(r.artistName)}${r.releaseType ? ` · ${escapeHtml(r.releaseType)}` : ''}</div>
+          </td>
+          <td style="padding: 10px 0; text-align: right; vertical-align: middle;">
+            <a href="${escapeHtml(linkFor(r))}" style="color: ${BRAND.primary}; text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;">Listen</a>
+          </td>
+        </tr>`).join('');
+
+  return sendWelcomeEmail('New releases email', {
+    from: `Tampa Mixtape <${FROM_EMAIL}>`,
+    to: email,
+    subject,
+    text: `
+Hi ${name || 'there'},
+
+New music from artists you follow on Tampa Mixtape:
+
+${releases.map((r) => `- ${r.artistName} — "${r.title}"${r.releaseType ? ` (${r.releaseType})` : ''}\n  ${linkFor(r)}`).join('\n')}
+
+See everything new: https://tampamixtape.com/releases
+
+You're getting this because you follow or liked these artists on Tampa Mixtape.
+Unsubscribe from new-release emails: ${unsubscribeUrl}
+    `.trim(),
+    html: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background: ${BRAND.dark}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+  <div style="max-width: 600px; margin: 0 auto; background: ${BRAND.darkGray};">
+    ${getEmailHeader()}
+
+    <div style="padding: 40px 30px;">
+      <h2 style="color: ${BRAND.text}; margin: 0 0 8px 0; font-size: 22px;">New music from artists you follow</h2>
+      <p style="color: ${BRAND.textMuted}; margin: 0 0 24px 0; font-size: 15px;">Hi ${escapeHtml(name || 'there')}, here's what just dropped.</p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">${rows}
+      </table>
+
+      <div style="text-align: center; margin-top: 30px;">
+        ${getButton('See All New Releases', 'https://tampamixtape.com/releases')}
+      </div>
+
+      <p style="color: ${BRAND.textMuted}; text-align: center; margin-top: 30px; font-size: 12px; line-height: 1.6;">
+        You're getting this because you follow or liked these artists on Tampa Mixtape.<br />
+        <a href="${escapeHtml(unsubscribeUrl)}" style="color: ${BRAND.textMuted}; text-decoration: underline;">Unsubscribe from new-release emails</a>
+      </p>
+    </div>
+
+    ${getEmailFooter()}
+  </div>
+</body>
+</html>
+    `.trim(),
+    headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>` },
+  });
+}
+
 async function sendAdminAlert({ subject, message }) {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) {
@@ -962,5 +1050,6 @@ module.exports = {
   sendFanWelcomeEmail,
   sendArtistWelcomeEmail,
   sendAdminWelcomeEmail,
+  sendNewReleasesEmail,
   sendAdminAlert,
 };
