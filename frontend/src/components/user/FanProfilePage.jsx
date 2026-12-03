@@ -482,7 +482,7 @@ export function FanProfilePage({ username }) {
         {following.length > 0 && (
           <section className="mt-6">
             <h2 className="mb-3 font-display text-xl font-bold">Following</h2>
-            <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2">
+            <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {following.map((artist) => (
                 <button
                   key={artist.id}
