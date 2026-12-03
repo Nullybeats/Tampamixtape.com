@@ -1422,11 +1422,11 @@ export function AdminDashboard() {
 
                           {/* Actions */}
                           <div className="flex items-center gap-2">
-                            {u.profileSlug && (
+                            {(u.role === 'USER' ? u.username : u.profileSlug) && (
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => navigate(`/${u.profileSlug}`)}
+                                onClick={() => navigate(u.role === 'USER' ? `/fan/${u.username}` : `/${u.profileSlug}`)}
                                 className="gap-1"
                               >
                                 <Eye className="w-4 h-4" />

@@ -113,6 +113,15 @@ app.listen(PORT, async () => {
     fetch(`http://localhost:${PORT}/api/health`).catch(() => {});
   }, 14 * 60 * 1000);
 
+  // Assign usernames to fans created before /fan/<username> pages existed
+  try {
+    const { backfillFanUsernames } = require('./services/username');
+    const count = await backfillFanUsernames();
+    if (count > 0) console.log(`   Assigned usernames to ${count} fan account(s)`);
+  } catch (err) {
+    console.error('Fan username backfill failed:', err.message);
+  }
+
   // Run one-time Apple Music migration (maps Spotify IDs → Apple Music IDs)
   try {
     const prisma = require('./services/db');

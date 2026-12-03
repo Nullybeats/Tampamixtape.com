@@ -186,6 +186,11 @@ export function UserProfilePage({ profileSlug, isOwnProfile = false }) {
           throw new Error('Profile not found')
         }
         const data = await response.json()
+        if (data.redirectTo) {
+          // Fan accounts have their own page at /fan/<username>
+          navigate(data.redirectTo, { replace: true })
+          return
+        }
         setFetchedProfile(data.profile)
         setAppleMusicData(data.artistData)
         setEventsData(data.events || [])

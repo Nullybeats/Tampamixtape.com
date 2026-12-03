@@ -48,7 +48,21 @@ async function ensureFanUsername(user) {
   return null;
 }
 
+// Give every existing fan a username so their /fan/<username> page exists
+// even if they haven't logged in since usernames were introduced.
+async function backfillFanUsernames() {
+  const fans = await prisma.user.findMany({
+    where: { role: 'USER', username: null },
+    select: { id: true, role: true, username: true, name: true, email: true },
+  });
+  for (const fan of fans) {
+    await ensureFanUsername(fan);
+  }
+  return fans.length;
+}
+
 module.exports = {
+  backfillFanUsernames,
   normalizeUsername,
   isValidUsername,
   generateUniqueUsername,
