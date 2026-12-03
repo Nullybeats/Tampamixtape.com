@@ -3,8 +3,95 @@ const crypto = require('crypto');
 const prisma = require('../services/db');
 const appleMusic = require('../services/applemusic');
 const events = require('../services/events');
+const { normalizeUsername } = require('../services/username');
 
 const router = express.Router();
+
+// Get a fan's public profile by username (no auth required).
+// Lives under /fan/ so fan handles can never collide with artist slugs.
+router.get('/fan/:username', async (req, res) => {
+  try {
+    const username = normalizeUsername(req.params.username);
+
+    const user = await prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        bio: true,
+        avatar: true,
+        role: true,
+        status: true,
+        region: true,
+        city: true,
+        instagramUrl: true,
+        twitterUrl: true,
+        youtubeUrl: true,
+        tiktokUrl: true,
+        websiteUrl: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user || user.role !== 'USER' || user.status !== 'APPROVED') {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+
+    const [likes, follows] = await Promise.all([
+      prisma.like.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: 'desc' },
+        take: 500,
+        select: {
+          id: true,
+          trackId: true,
+          trackName: true,
+          artistName: true,
+          albumImage: true,
+          trackUrl: true,
+          createdAt: true,
+        },
+      }),
+      prisma.follow.findMany({
+        where: { followerId: user.id },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: { artistId: true },
+      }),
+    ]);
+
+    const artistNames = [...new Set(likes.map((l) => l.artistName).filter(Boolean))];
+    const [followedArtists, likedArtists] = await Promise.all([
+      follows.length
+        ? prisma.user.findMany({
+            where: { id: { in: follows.map((f) => f.artistId) }, status: 'APPROVED' },
+            select: { id: true, artistName: true, profileSlug: true, avatar: true, genres: true },
+          })
+        : [],
+      artistNames.length
+        ? prisma.user.findMany({
+            where: { artistName: { in: artistNames }, status: 'APPROVED', profileSlug: { not: null } },
+            select: { artistName: true, profileSlug: true },
+          })
+        : [],
+    ]);
+
+    // Keep most-recently-followed first
+    const artistById = new Map(followedArtists.map((a) => [a.id, a]));
+    const following = follows.map((f) => artistById.get(f.artistId)).filter(Boolean);
+
+    // Let liked songs link back to the artist's TampaMixtape page
+    const slugByArtist = new Map(likedArtists.map((a) => [a.artistName, a.profileSlug]));
+    const likedTracks = likes.map((l) => ({ ...l, artistSlug: slugByArtist.get(l.artistName) || null }));
+
+    const { id, role, status, ...profile } = user;
+    res.json({ profile, likedTracks, following });
+  } catch (error) {
+    console.error('Get fan profile error:', error);
+    res.status(500).json({ error: 'Failed to get profile' });
+  }
+});
 
 // Get public profile by slug (no auth required)
 router.get('/:slug', async (req, res) => {

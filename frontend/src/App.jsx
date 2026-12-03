@@ -225,6 +225,11 @@ function UserProfilePageWrapper({ onAuthClick }) {
     return <Navigate to="/pending" replace />
   }
 
+  // Fans live at /fan/<username> so their link can never collide with an artist's
+  if (isFan) {
+    return <Navigate to={user?.username ? `/fan/${user.username}` : '/'} replace />
+  }
+
   const handleLogoClick = () => {
     navigate('/')
   }
@@ -240,11 +245,30 @@ function UserProfilePageWrapper({ onAuthClick }) {
         onDashboardClick={handleDashboardClick}
         onLogoClick={handleLogoClick}
       />
-      {isFan ? (
-        <FanProfilePage onAuthClick={onAuthClick} />
-      ) : (
-        <UserProfilePage isOwnProfile={true} profileSlug={user?.profileSlug} />
-      )}
+      <UserProfilePage isOwnProfile={true} profileSlug={user?.profileSlug} />
+    </div>
+  )
+}
+
+function FanProfilePageWrapper({ onAuthClick }) {
+  const { username } = useParams()
+  const navigate = useNavigate()
+  const { isAuthenticated, isApproved } = useAuth()
+
+  const handleDashboardClick = () => {
+    if (isAuthenticated && isApproved) {
+      navigate('/profile')
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar
+        onAuthClick={onAuthClick}
+        onDashboardClick={handleDashboardClick}
+        onLogoClick={() => navigate('/')}
+      />
+      <FanProfilePage username={username} />
     </div>
   )
 }
@@ -588,6 +612,11 @@ function AppRoutes() {
         <Route
           path="/releases"
           element={<ReleasesPageWrapper onAuthClick={handleAuthClick} />}
+        />
+
+        <Route
+          path="/fan/:username"
+          element={<FanProfilePageWrapper onAuthClick={handleAuthClick} />}
         />
 
         {/* Static Pages */}
