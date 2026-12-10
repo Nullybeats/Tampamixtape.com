@@ -20,7 +20,7 @@ export function initAnalytics() {
   if (ready || !KEY || typeof window === 'undefined') return
   posthog.init(KEY, {
     api_host: HOST,
-    defaults: '2025-05-24',
+    defaults: '2026-08-30',
     capture_pageview: 'history_change',
     capture_pageleave: true,
     person_profiles: 'identified_only',
