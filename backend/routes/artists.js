@@ -196,6 +196,67 @@ router.post('/hot100/refresh', async (req, res) => {
   }
 });
 
+// Batch lookup by profile slug (public). Used by editorial features such as
+// /best-of to enrich a static list of selections with live profile data.
+// GET /api/artists/by-slugs?slugs=a,b,c  (max 150)
+//
+// Cached per slug (not per combination) so caller-chosen slug lists can't grow
+// the cache without bound. Only real, approved artists are cached; unknown slugs
+// are simply absent from the response.
+const BY_SLUGS_SELECT = {
+  id: true,
+  artistName: true,
+  profileSlug: true,
+  avatar: true,
+  appleMusicId: true,
+  genres: true,
+  region: true,
+  demandScoreTier: true,
+};
+
+// Keep the payload small: avatars may be multi-megabyte base64 data URIs
+// (uploaded via /api/auth), which are far too heavy for a 100-artist badge row.
+function slimArtist(artist) {
+  const avatar = typeof artist.avatar === 'string' && /^https?:\/\//.test(artist.avatar) ? artist.avatar : null;
+  return { ...artist, avatar };
+}
+
+router.get('/by-slugs', async (req, res) => {
+  try {
+    const raw = typeof req.query.slugs === 'string' ? req.query.slugs : '';
+    const slugs = [...new Set(raw.split(',').map(s => s.trim().toLowerCase()).filter(s => /^[a-z0-9_-]{1,64}$/.test(s)))].slice(0, 150);
+
+    if (slugs.length === 0) {
+      return res.status(400).json({ error: 'slugs query parameter is required' });
+    }
+
+    const artists = [];
+    const missing = [];
+    for (const slug of slugs) {
+      const hit = cache.get(`artist:slug:${slug}`);
+      if (hit) artists.push(hit);
+      else missing.push(slug);
+    }
+
+    if (missing.length > 0) {
+      const found = await prisma.user.findMany({
+        where: { status: 'APPROVED', role: 'ARTIST', profileSlug: { in: missing } },
+        select: BY_SLUGS_SELECT,
+      });
+      for (const artist of found) {
+        const slim = slimArtist(artist);
+        cache.set(`artist:slug:${artist.profileSlug}`, slim, 600);
+        artists.push(slim);
+      }
+    }
+
+    res.json({ artists, total: artists.length });
+  } catch (error) {
+    console.error('Get artists by slugs error:', error);
+    res.status(500).json({ error: 'Failed to get artists' });
+  }
+});
+
 // Get all approved artists (public endpoint)
 router.get('/', async (req, res) => {
   try {

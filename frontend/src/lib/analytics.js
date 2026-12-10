@@ -1,0 +1,62 @@
+import posthog from 'posthog-js'
+
+/**
+ * Site analytics (PostHog).
+ *
+ * Configure with:
+ *   VITE_POSTHOG_KEY   — project API key (phc_...). Analytics is a no-op when unset,
+ *                        so local dev never sends events.
+ *   VITE_POSTHOG_HOST  — optional ingestion host (defaults to the US cloud).
+ *
+ * Page views are captured automatically, including client-side route changes.
+ * Use track() for custom events and trackOutbound() for off-site clicks.
+ */
+const KEY = import.meta.env.VITE_POSTHOG_KEY
+const HOST = import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com'
+
+let ready = false
+
+export function initAnalytics() {
+  if (ready || !KEY || typeof window === 'undefined') return
+  posthog.init(KEY, {
+    api_host: HOST,
+    defaults: '2025-05-24',
+    capture_pageview: 'history_change',
+    capture_pageleave: true,
+    person_profiles: 'identified_only',
+    autocapture: true,
+  })
+  ready = true
+}
+
+export function isAnalyticsEnabled() {
+  return ready
+}
+
+export function track(event, properties = {}) {
+  if (!ready) return
+  try {
+    posthog.capture(event, properties)
+  } catch {
+    // never let analytics break the UI
+  }
+}
+
+/**
+ * Record an outbound click (Spotify, Apple Music, YouTube, ...).
+ * @param {string} platform  e.g. 'spotify' | 'apple_music' | 'youtube'
+ * @param {object} props     context: { url, feature, year, artist, song, placement }
+ */
+export function trackOutbound(platform, props = {}) {
+  track('outbound_click', { platform, ...props })
+}
+
+export function identifyUser(id, traits) {
+  if (!ready || !id) return
+  posthog.identify(id, traits)
+}
+
+export function resetAnalytics() {
+  if (!ready) return
+  posthog.reset()
+}

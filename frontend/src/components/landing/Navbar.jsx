@@ -201,6 +201,7 @@ export function Navbar({ onAuthClick, onDashboardClick, onLogoClick }) {
   const navLinks = [
     { name: 'Artists', href: '/artists', isRoute: true },
     { name: 'Releases', href: '/releases', isRoute: true },
+    { name: 'Best of 2026', href: '/best-of/2026', isRoute: true },
     { name: 'Tampa Hot 100', href: '#hot100' },
   ]
 

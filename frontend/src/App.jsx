@@ -20,6 +20,7 @@ import { UserSettings } from '@/components/user/UserSettings'
 import { EventsPage } from '@/components/events/EventsPage'
 import { ArtistsPage } from '@/components/artists/ArtistsPage'
 import { ReleasesPage } from '@/components/releases/ReleasesPage'
+import { BestOfArchivePage, BestOfYearPage } from '@/components/best-of'
 import { AdminDashboard } from '@/components/admin/AdminDashboard'
 import { AboutPage } from '@/components/pages/AboutPage'
 import { ContactPage } from '@/components/pages/ContactPage'
@@ -424,6 +425,38 @@ function ReleasesPageWrapper({ onAuthClick }) {
   )
 }
 
+function BestOfArchivePageWrapper({ onAuthClick }) {
+  const navigate = useNavigate()
+  const { isAuthenticated, isApproved } = useAuth()
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar
+        onAuthClick={onAuthClick}
+        onDashboardClick={() => { if (isAuthenticated && isApproved) navigate('/profile') }}
+        onLogoClick={() => navigate('/')}
+      />
+      <BestOfArchivePage />
+    </div>
+  )
+}
+
+function BestOfYearPageWrapper({ onAuthClick }) {
+  const navigate = useNavigate()
+  const { isAuthenticated, isApproved } = useAuth()
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar
+        onAuthClick={onAuthClick}
+        onDashboardClick={() => { if (isAuthenticated && isApproved) navigate('/profile') }}
+        onLogoClick={() => navigate('/')}
+      />
+      <BestOfYearPage />
+    </div>
+  )
+}
+
 function AdminDashboardWrapper({ onAuthClick }) {
   const navigate = useNavigate()
   const { isAuthenticated, isAdmin, isLoading } = useAuth()
@@ -612,6 +645,14 @@ function AppRoutes() {
         <Route
           path="/releases"
           element={<ReleasesPageWrapper onAuthClick={handleAuthClick} />}
+        />
+        <Route
+          path="/best-of"
+          element={<BestOfArchivePageWrapper onAuthClick={handleAuthClick} />}
+        />
+        <Route
+          path="/best-of/:year"
+          element={<BestOfYearPageWrapper onAuthClick={handleAuthClick} />}
         />
 
         <Route
