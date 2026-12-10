@@ -19,6 +19,11 @@ export const bestOf2026 = {
   artwork: '/best-of/2026/artwork.jpg',
   shareImage: '/best-of/2026/share.jpg',
 
+  // Hero "Listen on Apple Music" button (falls back to Spotify if this is ever emptied)
+  apple: {
+    playlistUrl: 'https://music.apple.com/us/playlist/tampa-mixtape-best-of-2026/pl.u-E6V3IMyrANv',
+  },
+
   spotify: {
     playlistId: '7LGAFd91mnJq96jC8FNIFH',
     playlistUrl: 'https://open.spotify.com/playlist/7LGAFd91mnJq96jC8FNIFH',
