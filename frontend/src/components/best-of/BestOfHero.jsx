@@ -13,10 +13,11 @@ const fade = (delay) => ({
 export function BestOfHero({ collection }) {
   const { year, title, subheading, byline, artwork, spotify, apple } = collection
 
-  // Apple Music is the primary listen link; Spotify only if no Apple playlist is set
-  const listen = apple?.playlistUrl
-    ? { platform: 'apple_music', url: apple.playlistUrl, label: 'Listen on Apple Music', Icon: AppleIcon }
-    : { platform: 'spotify', url: spotify.playlistUrl, label: 'Listen on Spotify', Icon: SpotifyIcon }
+  // Apple Music leads (filled button), Spotify sits beside it; either is skipped if its URL is missing
+  const listenLinks = [
+    { platform: 'apple_music', url: apple?.playlistUrl, label: 'Listen on Apple Music', Icon: AppleIcon },
+    { platform: 'spotify', url: spotify?.playlistUrl, label: 'Listen on Spotify', Icon: SpotifyIcon },
+  ].filter((link) => link.url)
 
   const scrollToSelections = () => {
     document.getElementById('selections')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -61,19 +62,21 @@ export function BestOfHero({ collection }) {
               {subheading}
             </motion.p>
 
-            <motion.div {...fade(0.34)} className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-              <Button asChild size="lg" className="w-full sm:w-auto gap-2">
-                <a
-                  href={listen.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackOutbound(listen.platform, { url: listen.url, feature: 'best_of', year, placement: 'hero' })}
-                >
-                  <listen.Icon className="w-5 h-5" />
-                  {listen.label}
-                </a>
-              </Button>
-              <Button variant="outline" size="lg" className="w-full sm:w-auto gap-2" onClick={scrollToSelections}>
+            <motion.div {...fade(0.34)} className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-start gap-3">
+              {listenLinks.map(({ platform, url, label, Icon }, i) => (
+                <Button key={platform} asChild size="lg" variant={i === 0 ? 'default' : 'outline'} className="w-full sm:w-auto gap-2">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackOutbound(platform, { url, feature: 'best_of', year, placement: 'hero' })}
+                  >
+                    <Icon className="w-5 h-5" />
+                    {label}
+                  </a>
+                </Button>
+              ))}
+              <Button variant="ghost" size="lg" className="w-full sm:w-auto gap-2" onClick={scrollToSelections}>
                 Explore the selections
                 <ArrowDown className="w-4 h-4" />
               </Button>
