@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const prisma = require('../services/db');
+const emailService = require('../services/email');
 const {
   normalizeUsername,
   isValidUsername,
@@ -155,6 +156,12 @@ router.post('/register', async (req, res) => {
     const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, {
       expiresIn: JWT_EXPIRES_IN,
     });
+
+    // Welcome email (fire-and-forget — never blocks or fails signup)
+    const welcome = user.role === 'ARTIST'
+      ? emailService.sendArtistWelcomeEmail({ email: user.email, artistName: user.artistName })
+      : emailService.sendFanWelcomeEmail({ email: user.email, name: user.name, username: user.username });
+    welcome.catch(err => console.error('Welcome email failed:', err.message));
 
     res.status(201).json({
       token,
@@ -370,6 +377,7 @@ router.get('/me', async (req, res) => {
         youtubeUrl: true,
         tiktokUrl: true,
         websiteUrl: true,
+        emailNotifications: true,
       },
     });
 
@@ -403,7 +411,7 @@ router.patch('/me', async (req, res) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const { name, username, artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
+    const { emailNotifications, name, username, artistName, bio, genres, region, avatar, instagramUrl, twitterUrl, youtubeUrl, tiktokUrl, websiteUrl } = req.body;
 
     // Validate region if provided
     const validRegions = ['Tampa Bay', 'St. Pete'];
@@ -459,6 +467,7 @@ router.patch('/me', async (req, res) => {
     }
     if (avatar !== undefined) updateData.avatar = avatar || null;
     if (artistName !== undefined) updateData.artistName = artistName;
+    if (typeof emailNotifications === 'boolean') updateData.emailNotifications = emailNotifications;
     if (bio !== undefined) updateData.bio = sanitizeString(bio, 1000);
     if (genres !== undefined) {
       updateData.genres = genres;
@@ -496,6 +505,7 @@ router.patch('/me', async (req, res) => {
         youtubeUrl: true,
         tiktokUrl: true,
         websiteUrl: true,
+        emailNotifications: true,
       },
     });
 

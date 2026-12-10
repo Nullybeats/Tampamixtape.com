@@ -11,6 +11,7 @@ const profileRouter = require('./routes/profile');
 const followRouter = require('./routes/follow');
 const likeRouter = require('./routes/like');
 const feedRouter = require('./routes/feed');
+const notificationsRouter = require('./routes/notifications');
 const claimsRouter = require('./routes/claims');
 const contactRouter = require('./routes/contact');
 const landingRouter = require('./routes/landing');
@@ -86,6 +87,7 @@ app.use('/api/profile', profileRouter);
 app.use('/api/follow', followRouter);
 app.use('/api/like', likeRouter);
 app.use('/api/feed', feedRouter);
+app.use('/api/notifications', notificationsRouter);
 app.use('/api/claims', claimsRouter);
 app.use('/api/contact', contactRouter);
 app.use('/api', landingRouter);
@@ -120,6 +122,15 @@ app.listen(PORT, async () => {
     if (count > 0) console.log(`   Assigned usernames to ${count} fan account(s)`);
   } catch (err) {
     console.error('Fan username backfill failed:', err.message);
+  }
+
+  // Announce any releases that went live while the server was down
+  // (the very first run only records a baseline and announces nothing)
+  try {
+    const { notifyNewReleases } = require('./services/releaseNotifier');
+    await notifyNewReleases();
+  } catch (err) {
+    console.error('Release notifier failed:', err.message);
   }
 
   // Run one-time Apple Music migration (maps Spotify IDs → Apple Music IDs)

@@ -426,6 +426,11 @@ router.patch('/users/:id', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
 
+    // Remember the previous role so a promotion to admin can be welcomed
+    const previous = updateData.role === 'ADMIN'
+      ? await prisma.user.findUnique({ where: { id: req.params.id }, select: { role: true } })
+      : null;
+
     const user = await prisma.user.update({
       where: { id: req.params.id },
       data: updateData,
@@ -449,6 +454,12 @@ router.patch('/users/:id', requireAdmin, async (req, res) => {
         websiteUrl: true,
       },
     });
+
+    if (previous && previous.role !== 'ADMIN' && !user.email.endsWith('@managed.tampamixtape.local')) {
+      emailService
+        .sendAdminWelcomeEmail({ email: user.email, name: user.name || user.artistName })
+        .catch(err => console.error('Admin welcome email failed:', err.message));
+    }
 
     res.json({ message: 'User updated', user });
   } catch (error) {

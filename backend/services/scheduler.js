@@ -3,6 +3,14 @@ const appleMusic = require('./applemusic');
 const lastfm = require('./lastfm');
 const cache = require('./cache');
 const { recalculateAllScores } = require('./demandScore');
+const { notifyNewReleases } = require('./releaseNotifier');
+
+// Tell fans about newly live releases. Never blocks or fails a sync.
+function announceNewReleases() {
+  notifyNewReleases().catch(err =>
+    console.error('[Scheduler] Release notifications failed:', err.message)
+  );
+}
 
 let syncTimer = null;
 let syncInProgress = false; // Module-level lock for ALL sync entry points
@@ -138,6 +146,7 @@ async function syncSingleArtist(artist) {
     });
 
     flushLandingCache();
+    announceNewReleases();
 
     await writeSyncLog({
       type: 'single',
@@ -419,6 +428,7 @@ async function runSync(options = {}) {
 
     flushLandingCache();
     console.log(`[Scheduler] ${message}`);
+    announceNewReleases();
 
     // Recalculate Demand Scores after every sync
     try {

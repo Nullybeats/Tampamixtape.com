@@ -44,6 +44,7 @@ model User {
   tiktokUrl     String?
   websiteUrl    String?
   city            String?     // City selected at signup (Tampa, St. Petersburg, etc.)
+  emailNotifications Boolean @default(true) // Email me when artists I follow/like drop new music
   accountType     String?     // 'fan' | 'artist' — what the user picked at signup
   signupIp        String?     // IP at registration, used by admins to spot duplicate applications
   rejectionReason String?     // Reason shown to artist + stored for audit when application is rejected
@@ -80,12 +81,36 @@ model Release {
   artistId      String   // Reference to User.id
   artistName    String
   artistSlug    String?
+  notifiedAt    DateTime? // When followers were notified about this release (null = not yet)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([artistId])
   @@index([releaseDate])
+  @@index([notifiedAt])
   @@map("releases")
+}
+
+// In-app notification (currently: a followed/liked artist dropped a release)
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String   // Recipient
+  type       String   @default("release")
+  releaseId  String
+  artistId   String
+  artistName String
+  artistSlug String?
+  title      String   // Release name
+  releaseType String? // Album, Single, EP
+  image      String?
+  url        String?  // Apple Music URL
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, releaseId])
+  @@index([userId, createdAt])
+  @@index([userId, read])
+  @@map("notifications")
 }
 
 model Settings {
@@ -97,6 +122,7 @@ model Settings {
   lastSyncMessage       String?
   adImageUrl            String?  // URL or base64 data for the advertisement image
   adImageLink           String?  // Link URL when ad is clicked
+  releaseNotifyBaselineAt DateTime? // Set once: releases that existed before this are never notified
   updatedAt             DateTime @updatedAt
 
   @@map("settings")
