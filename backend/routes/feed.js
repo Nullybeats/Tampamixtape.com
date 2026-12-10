@@ -1,9 +1,9 @@
 const express = require('express')
 const router = express.Router()
-const { PrismaClient } = require('@prisma/client')
 const { authenticateToken } = require('../middleware/auth')
 
-const prisma = new PrismaClient()
+// Shared client: one connection pool for the whole app
+const prisma = require('../services/db')
 
 // Get personalized feed for authenticated user
 // Returns user's own releases + releases from artists they follow
