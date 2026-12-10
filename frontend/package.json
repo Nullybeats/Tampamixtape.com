@@ -28,6 +28,7 @@
     "framer-motion": "^12.23.26",
     "lenis": "^1.3.25",
     "lucide-react": "^0.561.0",
+    "posthog-js": "^1.458.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-easy-crop": "^5.5.6",

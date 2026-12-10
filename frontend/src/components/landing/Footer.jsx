@@ -54,6 +54,7 @@ export function Footer({ adSettings: propAdSettings }) {
     Discover: [
       { name: 'Artists', href: '/artists' },
       { name: 'Releases', href: '/releases' },
+      { name: 'Best of 2026', href: '/best-of/2026' },
       { name: 'Tampa Hot 100', href: '#hot100' },
     ],
     Company: [
