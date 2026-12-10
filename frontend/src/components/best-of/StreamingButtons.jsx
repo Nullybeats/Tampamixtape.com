@@ -4,7 +4,7 @@ import { trackOutbound } from '@/lib/analytics'
 import { SpotifyIcon, AppleIcon } from './icons'
 
 /**
- * Spotify + Apple Music link pair for a selection (or the playlist itself).
+ * Apple Music + Spotify link pair (Apple Music first) for a selection (or the playlist itself).
  *
  * @param {object} props
  * @param {string}  props.spotifyUrl
@@ -18,18 +18,6 @@ export function StreamingButtons({ spotifyUrl, appleUrl, variant = 'buttons', si
   if (variant === 'icons') {
     return (
       <div className={cn('flex items-center gap-1.5', className)}>
-        {spotifyUrl && (
-          <a
-            href={spotifyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onClick('spotify', spotifyUrl)}
-            aria-label="Listen on Spotify"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-white/25 hover:text-foreground"
-          >
-            <SpotifyIcon className="w-3.5 h-3.5" />
-          </a>
-        )}
         {appleUrl && (
           <a
             href={appleUrl}
@@ -42,23 +30,35 @@ export function StreamingButtons({ spotifyUrl, appleUrl, variant = 'buttons', si
             <AppleIcon className="w-3.5 h-3.5" />
           </a>
         )}
+        {spotifyUrl && (
+          <a
+            href={spotifyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onClick('spotify', spotifyUrl)}
+            aria-label="Listen on Spotify"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-white/25 hover:text-foreground"
+          >
+            <SpotifyIcon className="w-3.5 h-3.5" />
+          </a>
+        )}
       </div>
     )
   }
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      {spotifyUrl && (
+      {appleUrl && (
         <Button asChild size={size} className="gap-2">
-          <a href={spotifyUrl} target="_blank" rel="noopener noreferrer" onClick={onClick('spotify', spotifyUrl)}>
-            <SpotifyIcon /> Spotify
+          <a href={appleUrl} target="_blank" rel="noopener noreferrer" onClick={onClick('apple_music', appleUrl)}>
+            <AppleIcon /> Apple Music
           </a>
         </Button>
       )}
-      {appleUrl && (
-        <Button asChild size={size} variant="outline" className="gap-2">
-          <a href={appleUrl} target="_blank" rel="noopener noreferrer" onClick={onClick('apple_music', appleUrl)}>
-            <AppleIcon /> Apple Music
+      {spotifyUrl && (
+        <Button asChild size={size} variant={appleUrl ? 'outline' : 'default'} className="gap-2">
+          <a href={spotifyUrl} target="_blank" rel="noopener noreferrer" onClick={onClick('spotify', spotifyUrl)}>
+            <SpotifyIcon /> Spotify
           </a>
         </Button>
       )}

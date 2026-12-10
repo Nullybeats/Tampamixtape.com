@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { trackOutbound } from '@/lib/analytics'
-import { SpotifyIcon } from './icons'
+import { SpotifyIcon, AppleIcon } from './icons'
 
 const fade = (delay) => ({
   initial: { opacity: 0, y: 16 },
@@ -11,7 +11,12 @@ const fade = (delay) => ({
 })
 
 export function BestOfHero({ collection }) {
-  const { year, title, subheading, byline, artwork, spotify } = collection
+  const { year, title, subheading, byline, artwork, spotify, apple } = collection
+
+  // Apple Music is the primary listen link; Spotify only if no Apple playlist is set
+  const listen = apple?.playlistUrl
+    ? { platform: 'apple_music', url: apple.playlistUrl, label: 'Listen on Apple Music', Icon: AppleIcon }
+    : { platform: 'spotify', url: spotify.playlistUrl, label: 'Listen on Spotify', Icon: SpotifyIcon }
 
   const scrollToSelections = () => {
     document.getElementById('selections')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -59,13 +64,13 @@ export function BestOfHero({ collection }) {
             <motion.div {...fade(0.34)} className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
               <Button asChild size="lg" className="w-full sm:w-auto gap-2">
                 <a
-                  href={spotify.playlistUrl}
+                  href={listen.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackOutbound('spotify', { url: spotify.playlistUrl, feature: 'best_of', year, placement: 'hero' })}
+                  onClick={() => trackOutbound(listen.platform, { url: listen.url, feature: 'best_of', year, placement: 'hero' })}
                 >
-                  <SpotifyIcon className="w-5 h-5" />
-                  Listen on Spotify
+                  <listen.Icon className="w-5 h-5" />
+                  {listen.label}
                 </a>
               </Button>
               <Button variant="outline" size="lg" className="w-full sm:w-auto gap-2" onClick={scrollToSelections}>
