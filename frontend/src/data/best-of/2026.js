@@ -24,6 +24,13 @@ export const bestOf2026 = {
     playlistUrl: 'https://music.apple.com/us/playlist/tampa-mixtape-best-of-2026/pl.u-E6V3IMyrANv',
   },
 
+  // Short clip that plays when the reader clicks the closing line "TAMPA, THIS IS FOR YOU."
+  closingVideo: {
+    src: '/best-of/2026/tampa-this-is-for-you.mp4',
+    poster: '/best-of/2026/tampa-this-is-for-you.jpg',
+    title: 'Tampa, this is for you',
+  },
+
   spotify: {
     playlistId: '7LGAFd91mnJq96jC8FNIFH',
     playlistUrl: 'https://open.spotify.com/playlist/7LGAFd91mnJq96jC8FNIFH',

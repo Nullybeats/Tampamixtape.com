@@ -12,6 +12,7 @@ import { PlaylistEmbed } from './PlaylistEmbed'
 import { ClassOf } from './ClassOf'
 import { ClosingCta } from './ClosingCta'
 import { Prose, SectionHeading } from './Prose'
+import { VideoLightbox } from './VideoLightbox'
 
 function buildJsonLd(c) {
   const url = `${SITE_URL}${c.path}`
@@ -131,12 +132,24 @@ export function BestOfYearPage() {
 
       <section className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-white/[0.06]">
         <div className="max-w-2xl space-y-16">
-          {editorial.closing.map((block, i) => (
-            <div key={block.heading}>
-              <SectionHeading index={4 + i} eyebrow={i === 0 ? 'The sound' : 'The tradition'} title={block.heading} />
-              <Prose paragraphs={block.paragraphs} className="mt-8" />
-            </div>
-          ))}
+          {editorial.closing.map((block, i) => {
+            // The final line of the last block opens the closing video when one is set.
+            const isLast = i === editorial.closing.length - 1
+            const finalLine = block.paragraphs[block.paragraphs.length - 1]
+            const videoLine = isLast && collection.closingVideo ? finalLine.replace(/^\*\*|\*\*$/g, '') : null
+            const paragraphs = videoLine ? block.paragraphs.slice(0, -1) : block.paragraphs
+            return (
+              <div key={block.heading}>
+                <SectionHeading index={4 + i} eyebrow={i === 0 ? 'The sound' : 'The tradition'} title={block.heading} />
+                <Prose paragraphs={paragraphs} className="mt-8" />
+                {videoLine && (
+                  <p className="mt-6 text-[1.0625rem] sm:text-lg leading-[1.75]">
+                    <VideoLightbox video={collection.closingVideo} label={videoLine} analytics={{ year: collection.year, placement: 'closing' }} />
+                  </p>
+                )}
+              </div>
+            )
+          })}
           <p className="text-muted-foreground">{editorial.signoff}</p>
         </div>
       </section>
