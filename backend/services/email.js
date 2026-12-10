@@ -1,10 +1,59 @@
 const nodemailer = require('nodemailer');
-const { Resend } = require('resend');
 
-// Initialize Resend if API key is provided
-let resend = null;
-if (process.env.RESEND_API_KEY) {
-  resend = new Resend(process.env.RESEND_API_KEY);
+// ZeptoMail (Zoho) HTTP API — preferred. HTTP is used instead of SMTP because
+// Render's free tier blocks outbound SMTP ports.
+const ZEPTOMAIL_API_URL = process.env.ZEPTOMAIL_API_URL || 'https://cpaas.zoho.com/v1.1/email';
+
+function getZeptoToken() {
+  const raw = (process.env.ZEPTOMAIL_TOKEN || '').trim();
+  if (!raw) return null;
+  return raw.startsWith('Zoho-enczapikey ') ? raw : `Zoho-enczapikey ${raw}`;
+}
+
+// "Tampa Mixtape <noreply@tampamixtape.com>" -> { name, address }
+function parseAddress(value) {
+  const match = String(value || '').match(/^\s*(?:"?([^"<]*?)"?\s*)?<([^>]+)>\s*$/);
+  if (match) {
+    const name = (match[1] || '').trim();
+    return name ? { name, address: match[2].trim() } : { address: match[2].trim() };
+  }
+  return { address: String(value || '').trim() };
+}
+
+async function sendViaZeptoMail(mailOptions) {
+  const recipients = (Array.isArray(mailOptions.to) ? mailOptions.to : [mailOptions.to]).filter(Boolean);
+  const body = {
+    from: parseAddress(mailOptions.from),
+    to: recipients.map((r) => ({ email_address: parseAddress(r) })),
+    subject: mailOptions.subject,
+  };
+  if (mailOptions.html) body.htmlbody = mailOptions.html;
+  if (mailOptions.text) body.textbody = mailOptions.text;
+  if (mailOptions.replyTo) body.reply_to = [parseAddress(mailOptions.replyTo)];
+  if (mailOptions.headers) body.mime_headers = mailOptions.headers;
+
+  const response = await fetch(ZEPTOMAIL_API_URL, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: getZeptoToken(),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}`;
+    try {
+      const data = await response.json();
+      const err = data.error || data;
+      const reasons = (err.details || []).map((d) => d.message || d.code).filter(Boolean);
+      detail = [err.message || err.code, ...reasons].filter(Boolean).join(' — ') || detail;
+    } catch {
+      // Non-JSON error body; keep the status code
+    }
+    throw new Error(`ZeptoMail error: ${detail}`);
+  }
 }
 
 // Create SMTP transporter (fallback)
@@ -26,8 +75,8 @@ function getTransporter() {
   return transporter;
 }
 
-// Use Resend FROM email or SMTP FROM email
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.SMTP_FROM_EMAIL || 'noreply@tampamixtape.com';
+// Use ZeptoMail FROM email or SMTP FROM email
+const FROM_EMAIL = process.env.ZEPTOMAIL_FROM_EMAIL || process.env.SMTP_FROM_EMAIL || 'noreply@tampamixtape.com';
 const CONTACT_RECIPIENT = process.env.CONTACT_RECIPIENT_EMAIL || 'contact@tampamixtape.com';
 
 // Brand colors
@@ -100,38 +149,18 @@ function getButton(text, url, color = BRAND.primary) {
 }
 
 /**
- * Check if email service is configured (Resend preferred, SMTP fallback)
+ * Check if email service is configured (ZeptoMail preferred, SMTP fallback)
  */
 function isConfigured() {
-  return !!(process.env.RESEND_API_KEY || (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS));
+  return !!(getZeptoToken() || (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS));
 }
 
 /**
- * Check if Resend is configured
- */
-function useResend() {
-  return !!resend;
-}
-
-/**
- * Send email via Resend or SMTP
+ * Send email via ZeptoMail or SMTP
  */
 async function sendEmail(mailOptions) {
-  if (useResend()) {
-    const msg = {
-      to: mailOptions.to,
-      from: mailOptions.from,
-      subject: mailOptions.subject,
-      text: mailOptions.text,
-      html: mailOptions.html,
-    };
-    if (mailOptions.replyTo) {
-      msg.replyTo = mailOptions.replyTo;
-    }
-    const { error } = await resend.emails.send(msg);
-    if (error) {
-      throw new Error(`Resend error: ${error.message || JSON.stringify(error)}`);
-    }
+  if (getZeptoToken()) {
+    await sendViaZeptoMail(mailOptions);
   } else if (getTransporter()) {
     await getTransporter().sendMail(mailOptions);
   } else {
