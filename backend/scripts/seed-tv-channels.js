@@ -1,0 +1,52 @@
+/**
+ * Seed (or refresh) the Tampa Mixtape TV lineup from tv/src/data/channels.json.
+ *
+ * Usage: node scripts/seed-tv-channels.js [--replace]
+ *   default   : create channels that do not exist yet; add videos missing from existing channels
+ *   --replace : wipe every channel's videos and re-insert from the file
+ */
+require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+const prisma = require('../services/db');
+
+const SOURCE = path.resolve(__dirname, '../../tv/src/data/channels.json');
+
+async function main() {
+  const replace = process.argv.includes('--replace');
+  const { channels } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+  console.log(`Seeding ${channels.length} channels from ${SOURCE}${replace ? ' (replace mode)' : ''}`);
+
+  for (const c of channels) {
+    const channel = await prisma.tvChannel.upsert({
+      where: { number: c.number },
+      create: { number: c.number, name: c.name, description: c.description || null, sortOrder: c.number },
+      update: {},
+      include: { videos: true },
+    });
+
+    if (replace) {
+      await prisma.tvVideo.deleteMany({ where: { channelId: channel.id } });
+      channel.videos = [];
+    }
+
+    const have = new Set(channel.videos.map((v) => v.youtubeId));
+    let sort = channel.videos.reduce((m, v) => Math.max(m, v.sortOrder), -1) + 1;
+    let added = 0;
+    for (const v of c.videos) {
+      if (have.has(v.youtubeId)) continue;
+      await prisma.tvVideo.create({
+        data: { channelId: channel.id, youtubeId: v.youtubeId, title: v.title, durationSeconds: v.durationSeconds, sortOrder: sort++ },
+      });
+      added++;
+    }
+    console.log(`  CH ${c.number} ${c.name}: ${added} video(s) added`);
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

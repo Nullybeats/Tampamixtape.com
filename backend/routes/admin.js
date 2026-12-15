@@ -5,6 +5,9 @@ const appleMusic = require('../services/applemusic');
 const emailService = require('../services/email');
 const { ensureFanUsername } = require('../services/username');
 const { syncSingleArtist, runSync, isSyncInProgress } = require('../services/scheduler');
+const youtube = require('../services/youtube');
+const cache = require('../services/cache');
+const { CACHE_KEY: TV_CACHE_KEY, PREMIERE_CACHE_KEY: TV_PREMIERE_CACHE_KEY, toPremiere } = require('./tv');
 
 const router = express.Router();
 
@@ -862,6 +865,310 @@ router.patch('/settings/ad', requireAdmin, async (req, res) => {
   } catch (error) {
     console.error('Update ad settings error:', error);
     res.status(500).json({ error: 'Failed to update ad settings' });
+  }
+});
+
+// ============================================================================
+// TAMPA MIXTAPE TV: channel + video curation
+// ============================================================================
+
+const TV_CHANNEL_INCLUDE = { videos: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] } };
+
+function invalidateTvCache() {
+  cache.del(TV_CACHE_KEY);
+}
+
+function tvChannelNotFound(res) {
+  return res.status(404).json({ error: 'Channel not found' });
+}
+
+// GET /api/admin/tv/channels - every channel (active or not) with its videos
+router.get('/tv/channels', requireAdmin, async (req, res) => {
+  try {
+    const channels = await prisma.tvChannel.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { number: 'asc' }],
+      include: TV_CHANNEL_INCLUDE,
+    });
+    res.json({ channels, youtubeApiConfigured: !!process.env.YOUTUBE_API_KEY });
+  } catch (error) {
+    console.error('Admin list TV channels error:', error);
+    res.status(500).json({ error: 'Failed to load TV channels' });
+  }
+});
+
+// POST /api/admin/tv/channels - create a channel
+router.post('/tv/channels', requireAdmin, async (req, res) => {
+  try {
+    const { number, name, description, isActive } = req.body || {};
+    const num = parseInt(number, 10);
+    if (!Number.isInteger(num) || num < 0 || num > 999) {
+      return res.status(400).json({ error: 'Channel number must be a whole number between 0 and 999' });
+    }
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Channel name is required' });
+    }
+    const existing = await prisma.tvChannel.findUnique({ where: { number: num } });
+    if (existing) return res.status(409).json({ error: `Channel ${num} already exists` });
+
+    const channel = await prisma.tvChannel.create({
+      data: {
+        number: num,
+        name: name.trim().slice(0, 80),
+        description: typeof description === 'string' ? description.trim().slice(0, 300) || null : null,
+        isActive: isActive === undefined ? true : !!isActive,
+        sortOrder: num,
+      },
+      include: TV_CHANNEL_INCLUDE,
+    });
+    invalidateTvCache();
+    res.status(201).json({ channel });
+  } catch (error) {
+    console.error('Admin create TV channel error:', error);
+    res.status(500).json({ error: 'Failed to create channel' });
+  }
+});
+
+// PATCH /api/admin/tv/channels/:id - edit number/name/description/active/sortOrder
+router.patch('/tv/channels/:id', requireAdmin, async (req, res) => {
+  try {
+    const { number, name, description, isActive, sortOrder } = req.body || {};
+    const data = {};
+    if (number !== undefined) {
+      const num = parseInt(number, 10);
+      if (!Number.isInteger(num) || num < 0 || num > 999) {
+        return res.status(400).json({ error: 'Channel number must be a whole number between 0 and 999' });
+      }
+      const clash = await prisma.tvChannel.findUnique({ where: { number: num } });
+      if (clash && clash.id !== req.params.id) return res.status(409).json({ error: `Channel ${num} already exists` });
+      data.number = num;
+    }
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ error: 'Channel name is required' });
+      data.name = name.trim().slice(0, 80);
+    }
+    if (description !== undefined) {
+      data.description = typeof description === 'string' ? description.trim().slice(0, 300) || null : null;
+    }
+    if (isActive !== undefined) data.isActive = !!isActive;
+    if (sortOrder !== undefined) {
+      const so = parseInt(sortOrder, 10);
+      if (Number.isInteger(so)) data.sortOrder = so;
+    }
+
+    const channel = await prisma.tvChannel.update({ where: { id: req.params.id }, data, include: TV_CHANNEL_INCLUDE });
+    invalidateTvCache();
+    res.json({ channel });
+  } catch (error) {
+    if (error.code === 'P2025') return tvChannelNotFound(res);
+    console.error('Admin update TV channel error:', error);
+    res.status(500).json({ error: 'Failed to update channel' });
+  }
+});
+
+// DELETE /api/admin/tv/channels/:id - remove a channel and its videos
+router.delete('/tv/channels/:id', requireAdmin, async (req, res) => {
+  try {
+    await prisma.tvChannel.delete({ where: { id: req.params.id } });
+    invalidateTvCache();
+    res.json({ message: 'Channel deleted' });
+  } catch (error) {
+    if (error.code === 'P2025') return tvChannelNotFound(res);
+    console.error('Admin delete TV channel error:', error);
+    res.status(500).json({ error: 'Failed to delete channel' });
+  }
+});
+
+// GET /api/admin/tv/lookup?url= - preview a YouTube video before adding it
+router.get('/tv/lookup', requireAdmin, async (req, res) => {
+  try {
+    const youtubeId = youtube.parseYoutubeId(String(req.query.url || ''));
+    if (!youtubeId) return res.status(400).json({ error: 'That does not look like a YouTube video URL or id' });
+    const details = await youtube.getVideoDetails(youtubeId);
+    if (!details) return res.status(404).json({ error: 'Video not found on YouTube' });
+    const still = await youtube.assessStaticArt(youtubeId, details);
+    res.json({ video: { ...details, still } });
+  } catch (error) {
+    console.error('Admin TV lookup error:', error.message);
+    res.status(502).json({ error: 'Could not reach YouTube to look up that video' });
+  }
+});
+
+// POST /api/admin/tv/channels/:id/videos - add a video by URL (auto metadata) or manually
+router.post('/tv/channels/:id/videos', requireAdmin, async (req, res) => {
+  try {
+    const channel = await prisma.tvChannel.findUnique({ where: { id: req.params.id }, include: TV_CHANNEL_INCLUDE });
+    if (!channel) return tvChannelNotFound(res);
+
+    const { url, youtubeId: rawId, title: rawTitle, durationSeconds: rawDuration } = req.body || {};
+    const youtubeId = youtube.parseYoutubeId(String(rawId || url || ''));
+    if (!youtubeId) return res.status(400).json({ error: 'A YouTube URL or video id is required' });
+
+    let title = typeof rawTitle === 'string' ? rawTitle.trim() : '';
+    let durationSeconds = parseInt(rawDuration, 10);
+
+    if (!title || !Number.isInteger(durationSeconds) || durationSeconds <= 0) {
+      let details = null;
+      try {
+        details = await youtube.getVideoDetails(youtubeId);
+      } catch (error) {
+        console.warn('TV add video: lookup failed', error.message);
+      }
+      if (!details) return res.status(404).json({ error: 'Video not found on YouTube' });
+      if (details.embeddable === false) {
+        return res.status(422).json({ error: 'This video does not allow embedding, so it cannot air on the TV' });
+      }
+      if (!title) title = details.title;
+      if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) durationSeconds = details.durationSeconds;
+    }
+
+    if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) {
+      return res.status(400).json({ error: 'Duration (in seconds) is required for this video' });
+    }
+
+    const maxSort = channel.videos.reduce((m, v) => Math.max(m, v.sortOrder), -1);
+    const video = await prisma.tvVideo.create({
+      data: {
+        channelId: channel.id,
+        youtubeId,
+        title: title.slice(0, 200),
+        durationSeconds,
+        sortOrder: maxSort + 1,
+      },
+    });
+    invalidateTvCache();
+    res.status(201).json({ video });
+  } catch (error) {
+    console.error('Admin add TV video error:', error);
+    res.status(500).json({ error: 'Failed to add video' });
+  }
+});
+
+// PATCH /api/admin/tv/videos/:id - edit a video's title or duration
+router.patch('/tv/videos/:id', requireAdmin, async (req, res) => {
+  try {
+    const { title, durationSeconds, isHidden } = req.body || {};
+    const data = {};
+    if (isHidden !== undefined) data.isHidden = Boolean(isHidden);
+    if (title !== undefined) {
+      if (typeof title !== 'string' || !title.trim()) return res.status(400).json({ error: 'Title is required' });
+      data.title = title.trim().slice(0, 200);
+    }
+    if (durationSeconds !== undefined) {
+      const d = parseInt(durationSeconds, 10);
+      if (!Number.isInteger(d) || d <= 0) return res.status(400).json({ error: 'Duration must be a positive number of seconds' });
+      data.durationSeconds = d;
+    }
+    const video = await prisma.tvVideo.update({ where: { id: req.params.id }, data });
+    invalidateTvCache();
+    res.json({ video });
+  } catch (error) {
+    if (error.code === 'P2025') return res.status(404).json({ error: 'Video not found' });
+    console.error('Admin update TV video error:', error);
+    res.status(500).json({ error: 'Failed to update video' });
+  }
+});
+
+// DELETE /api/admin/tv/videos/:id
+router.delete('/tv/videos/:id', requireAdmin, async (req, res) => {
+  try {
+    await prisma.tvVideo.delete({ where: { id: req.params.id } });
+    invalidateTvCache();
+    res.json({ message: 'Video removed' });
+  } catch (error) {
+    if (error.code === 'P2025') return res.status(404).json({ error: 'Video not found' });
+    console.error('Admin delete TV video error:', error);
+    res.status(500).json({ error: 'Failed to remove video' });
+  }
+});
+
+// PUT /api/admin/tv/channels/:id/videos/order { ids: [] } - reorder a channel's playlist
+router.put('/tv/channels/:id/videos/order', requireAdmin, async (req, res) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) {
+      return res.status(400).json({ error: 'ids must be an array of video ids' });
+    }
+    const channel = await prisma.tvChannel.findUnique({ where: { id: req.params.id }, include: TV_CHANNEL_INCLUDE });
+    if (!channel) return tvChannelNotFound(res);
+    const owned = new Set(channel.videos.map((v) => v.id));
+    if (ids.length !== owned.size || ids.some((id) => !owned.has(id))) {
+      return res.status(400).json({ error: 'ids must contain every video in this channel exactly once' });
+    }
+    await prisma.$transaction(ids.map((id, i) => prisma.tvVideo.update({ where: { id }, data: { sortOrder: i } })));
+    invalidateTvCache();
+    const updated = await prisma.tvChannel.findUnique({ where: { id: channel.id }, include: TV_CHANNEL_INCLUDE });
+    res.json({ channel: updated });
+  } catch (error) {
+    console.error('Admin reorder TV videos error:', error);
+    res.status(500).json({ error: 'Failed to reorder videos' });
+  }
+});
+
+// ---- Premieres: one scheduled event that every set tunes to while it airs ----
+function invalidatePremiereCache() {
+  cache.del(TV_PREMIERE_CACHE_KEY);
+}
+
+// GET /api/admin/tv/premiere
+router.get('/tv/premiere', requireAdmin, async (req, res) => {
+  try {
+    const row = await prisma.tvPremiere.findUnique({ where: { id: 'current' } });
+    res.json({ premiere: row, public: toPremiere(row) });
+  } catch (error) {
+    console.error('Admin get premiere error:', error);
+    res.status(500).json({ error: 'Failed to load premiere' });
+  }
+});
+
+// PUT /api/admin/tv/premiere - set or update the premiere { url|youtubeId, title?, artistName?, durationSeconds?, startsAt, isActive }
+router.put('/tv/premiere', requireAdmin, async (req, res) => {
+  try {
+    const { url, youtubeId: rawId, title: rawTitle, artistName, durationSeconds: rawDuration, startsAt: rawStart, isActive } = req.body || {};
+    const existing = await prisma.tvPremiere.findUnique({ where: { id: 'current' } });
+    const youtubeId = youtube.parseYoutubeId(String(rawId || url || existing?.youtubeId || ''));
+    if (!youtubeId) return res.status(400).json({ error: 'A YouTube URL or video id is required' });
+
+    let title = typeof rawTitle === 'string' ? rawTitle.trim() : existing?.youtubeId === youtubeId ? existing.title : '';
+    let durationSeconds = parseInt(rawDuration, 10);
+    if (!Number.isInteger(durationSeconds) && existing?.youtubeId === youtubeId) durationSeconds = existing.durationSeconds;
+    if (!title || !Number.isInteger(durationSeconds) || durationSeconds <= 0) {
+      const details = await youtube.getVideoDetails(youtubeId).catch(() => null);
+      if (!details) return res.status(404).json({ error: 'Video not found on YouTube' });
+      if (details.embeddable === false) return res.status(422).json({ error: 'This video does not allow embedding' });
+      if (!title) title = details.title;
+      if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) durationSeconds = details.durationSeconds;
+    }
+    if (!Number.isInteger(durationSeconds) || durationSeconds <= 0) return res.status(400).json({ error: 'Duration (in seconds) is required' });
+
+    const startsAt = rawStart ? new Date(rawStart) : existing?.startsAt;
+    if (!startsAt || Number.isNaN(startsAt.getTime())) return res.status(400).json({ error: 'A valid start time is required' });
+
+    const data = {
+      youtubeId,
+      title: title.slice(0, 200),
+      artistName: typeof artistName === 'string' ? artistName.trim().slice(0, 120) || null : existing?.artistName ?? null,
+      durationSeconds,
+      startsAt,
+      isActive: isActive === undefined ? Boolean(existing?.isActive) : Boolean(isActive),
+    };
+    const row = await prisma.tvPremiere.upsert({ where: { id: 'current' }, create: { id: 'current', ...data }, update: data });
+    invalidatePremiereCache();
+    res.json({ premiere: row, public: toPremiere(row) });
+  } catch (error) {
+    console.error('Admin set premiere error:', error);
+    res.status(500).json({ error: 'Failed to save premiere' });
+  }
+});
+
+// DELETE /api/admin/tv/premiere - clear it entirely
+router.delete('/tv/premiere', requireAdmin, async (req, res) => {
+  try {
+    await prisma.tvPremiere.deleteMany({ where: { id: 'current' } });
+    invalidatePremiereCache();
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Admin clear premiere error:', error);
+    res.status(500).json({ error: 'Failed to clear premiere' });
   }
 });
 

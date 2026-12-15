@@ -75,8 +75,10 @@ import {
   Link,
   FileQuestion,
   UserCheck,
+  Tv,
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
+import { TvChannelsPanel } from '@/components/admin/TvChannelsPanel'
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '')
 
@@ -1273,7 +1275,7 @@ export function AdminDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
             <TabsTrigger value="users" className="gap-2">
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Users</span>
@@ -1295,6 +1297,10 @@ export function AdminDashboard() {
             <TabsTrigger value="analytics" className="gap-2">
               <BarChart3 className="w-4 h-4" />
               <span className="hidden sm:inline">Analytics</span>
+            </TabsTrigger>
+            <TabsTrigger value="tv" className="gap-2">
+              <Tv className="w-4 h-4" />
+              <span className="hidden sm:inline">TV</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2">
               <Settings className="w-4 h-4" />
@@ -2049,6 +2055,11 @@ export function AdminDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* TV Tab */}
+          <TabsContent value="tv">
+            <TvChannelsPanel />
           </TabsContent>
 
           {/* Settings Tab */}

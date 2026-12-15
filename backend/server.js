@@ -15,6 +15,7 @@ const notificationsRouter = require('./routes/notifications');
 const claimsRouter = require('./routes/claims');
 const contactRouter = require('./routes/contact');
 const landingRouter = require('./routes/landing');
+const tvRouter = require('./routes/tv');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -23,9 +24,13 @@ const PORT = process.env.PORT || 3001;
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
+  'http://localhost:5175',
+  'http://127.0.0.1:5175',
   'https://tampamixtape.com',
   'https://www.tampamixtape.com',
+  'https://tv.tampamixtape.com',
   process.env.FRONTEND_URL,
+  process.env.TV_URL,
 ].filter(Boolean);
 
 app.use(cors({
@@ -90,6 +95,7 @@ app.use('/api/feed', feedRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/claims', claimsRouter);
 app.use('/api/contact', contactRouter);
+app.use('/api/tv', tvRouter);
 app.use('/api', landingRouter);
 
 // Legacy route for backwards compatibility

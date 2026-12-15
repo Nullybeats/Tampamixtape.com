@@ -212,3 +212,51 @@ model ProfileClaim {
   @@index([status])
   @@map("profile_claims")
 }
+
+// ============================================================================
+// Tampa Mixtape TV: channels of curated YouTube videos aired on a shared clock
+// ============================================================================
+
+model TvChannel {
+  id          String    @id @default(cuid())
+  number      Int       @unique
+  name        String
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  videos      TvVideo[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("tv_channels")
+}
+
+model TvVideo {
+  id              String    @id @default(cuid())
+  channelId       String
+  channel         TvChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  youtubeId       String
+  title           String
+  durationSeconds Int
+  sortOrder       Int       @default(0)
+  isHidden        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  @@index([channelId])
+  @@map("tv_videos")
+}
+
+/// A scheduled premiere: while it airs every set is tuned to it. One row ("current").
+model TvPremiere {
+  id              String   @id @default("current")
+  youtubeId       String
+  title           String
+  artistName      String?
+  durationSeconds Int
+  startsAt        DateTime
+  isActive        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("tv_premiere")
+}
