@@ -16,7 +16,11 @@ import posthog from 'posthog-js'
 // silently vanish when the Vercel env var is missing; VITE_POSTHOG_KEY still wins
 // when set, and local dev stays off unless the local .env provides a key.
 const PRODUCTION_KEY = 'phc_xcwqURwSyA76hiTnLq7PMhLf5r7s6NEKvXcqct8b4K4s'
-const KEY = import.meta.env.VITE_POSTHOG_KEY || (import.meta.env.PROD ? PRODUCTION_KEY : undefined)
+// Only project keys (phc_...) can write events. A personal key (phx_...) in the
+// env var makes ingestion reject everything, so anything else is ignored.
+const ENV_KEY = import.meta.env.VITE_POSTHOG_KEY
+const VALID_ENV_KEY = typeof ENV_KEY === 'string' && ENV_KEY.startsWith('phc_') ? ENV_KEY : undefined
+const KEY = VALID_ENV_KEY || (import.meta.env.PROD ? PRODUCTION_KEY : undefined)
 const HOST = import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com'
 
 let ready = false
