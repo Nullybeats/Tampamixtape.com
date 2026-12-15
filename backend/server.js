@@ -130,6 +130,17 @@ app.listen(PORT, async () => {
     console.error('Fan username backfill failed:', err.message);
   }
 
+  // Populate the TV lineup from the bundled seed the first time the tables exist empty
+  try {
+    const prisma = require('./services/db');
+    if ((await prisma.tvChannel.count()) === 0) {
+      const { seedTvChannels } = require('./scripts/seed-tv-channels');
+      await seedTvChannels({ log: (m) => console.log(`   ${m}`) });
+    }
+  } catch (err) {
+    console.error('TV lineup seed failed:', err.message);
+  }
+
   // Announce any releases that went live while the server was down
   // (the very first run only records a baseline and announces nothing)
   try {

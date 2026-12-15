@@ -12,10 +12,9 @@ const prisma = require('../services/db');
 
 const SOURCE = path.resolve(__dirname, '../../tv/src/data/channels.json');
 
-async function main() {
-  const replace = process.argv.includes('--replace');
+async function seedTvChannels({ replace = false, log = console.log } = {}) {
   const { channels } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
-  console.log(`Seeding ${channels.length} channels from ${SOURCE}${replace ? ' (replace mode)' : ''}`);
+  log(`Seeding ${channels.length} channels from ${SOURCE}${replace ? ' (replace mode)' : ''}`);
 
   for (const c of channels) {
     const channel = await prisma.tvChannel.upsert({
@@ -40,13 +39,17 @@ async function main() {
       });
       added++;
     }
-    console.log(`  CH ${c.number} ${c.name}: ${added} video(s) added`);
+    log(`  CH ${c.number} ${c.name}: ${added} video(s) added`);
   }
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+module.exports = { seedTvChannels };
+
+if (require.main === module) {
+  seedTvChannels({ replace: process.argv.includes('--replace') })
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
+}
