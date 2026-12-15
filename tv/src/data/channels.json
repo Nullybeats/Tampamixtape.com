@@ -1,0 +1,670 @@
+{
+  "channels": [
+    {
+      "number": 2,
+      "name": "Tampa Hip-Hop",
+      "description": "Official videos from the Bay's rap scene, around the clock.",
+      "videos": [
+        {
+          "youtubeId": "JlXCDr2trWY",
+          "title": "Pusha Preme — Activision (feat. Frankie X)",
+          "durationSeconds": 228
+        },
+        {
+          "youtubeId": "XhDLhval8rY",
+          "title": "92Legend — Stay (feat. Rome G, Shaq D)",
+          "durationSeconds": 189
+        },
+        {
+          "youtubeId": "czij2lN5r14",
+          "title": "Kush Widakae — Still Alive",
+          "durationSeconds": 212
+        },
+        {
+          "youtubeId": "RzGdX-vOL2k",
+          "title": "Kay Three — Never",
+          "durationSeconds": 131
+        },
+        {
+          "youtubeId": "kQHD4MQyn8Y",
+          "title": "Nino Breeze — Passenger Seat",
+          "durationSeconds": 131
+        },
+        {
+          "youtubeId": "kuHALinFa30",
+          "title": "Rico Dream$ — Feds Watching",
+          "durationSeconds": 168
+        },
+        {
+          "youtubeId": "qoWLLuwLONs",
+          "title": "Flogo — Habitual",
+          "durationSeconds": 131
+        },
+        {
+          "youtubeId": "1cMs3MI9a2M",
+          "title": "Jay Browne — G FRESH",
+          "durationSeconds": 134
+        },
+        {
+          "youtubeId": "XaobowjFbOg",
+          "title": "Custom Motion — Out the Stones (feat. X Dineroo)",
+          "durationSeconds": 177
+        },
+        {
+          "youtubeId": "cgIg4M0-crA",
+          "title": "Pimptress — Moves",
+          "durationSeconds": 343
+        },
+        {
+          "youtubeId": "2OudWcnB-Mw",
+          "title": "Nico Sweet — SLYME (feat. RubbaBand Shan)",
+          "durationSeconds": 224
+        },
+        {
+          "youtubeId": "FdfeawCf_dg",
+          "title": "K-Ruth — In Here Tonight (feat. Rated R)",
+          "durationSeconds": 238
+        },
+        {
+          "youtubeId": "_ZMracC_ccU",
+          "title": "Lil Kee — This My Life",
+          "durationSeconds": 178
+        },
+        {
+          "youtubeId": "G8hjkdLU_vI",
+          "title": "92Legend — Her",
+          "durationSeconds": 144
+        },
+        {
+          "youtubeId": "1afmonXCzsA",
+          "title": "Kush Widakae — Snakes In The Grass",
+          "durationSeconds": 273
+        },
+        {
+          "youtubeId": "D5LT2eXcJ0Q",
+          "title": "Pusha Preme & Yung Dred — Like Me Not",
+          "durationSeconds": 139
+        },
+        {
+          "youtubeId": "mhFfFD4ENzE",
+          "title": "Rico Dream$ — Sak Chasin' (feat. Babii J)",
+          "durationSeconds": 193
+        },
+        {
+          "youtubeId": "dOWj4LkCw60",
+          "title": "Flogo — Gangsta Groove",
+          "durationSeconds": 143
+        },
+        {
+          "youtubeId": "Rqw54frrgSE",
+          "title": "Nino Breeze — SUMMA 25 (feat. Blizzem)",
+          "durationSeconds": 169
+        },
+        {
+          "youtubeId": "ha1pzTw0NWM",
+          "title": "Custom Motion — My Slime",
+          "durationSeconds": 189
+        },
+        {
+          "youtubeId": "yScBg_Y5S5c",
+          "title": "813JG — Lies (feat. Caskey)",
+          "durationSeconds": 192
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "R&B & Soul",
+      "description": "Slow jams, late-night confessions, and Tampa soul.",
+      "videos": [
+        {
+          "youtubeId": "5CUUg8rWGMQ",
+          "title": "Gabriel Jacoby — let's talk about it",
+          "durationSeconds": 181
+        },
+        {
+          "youtubeId": "NP4wUtYlazg",
+          "title": "Columbus Berry — JOY",
+          "durationSeconds": 157
+        },
+        {
+          "youtubeId": "8j3xtd78Lxw",
+          "title": "DESTIN CONRAD — KISSING IN PUBLIC",
+          "durationSeconds": 241
+        },
+        {
+          "youtubeId": "BXY4VCSUPTg",
+          "title": "JAVIER SOLARIS — Really Matters",
+          "durationSeconds": 221
+        },
+        {
+          "youtubeId": "TJabrWlEoIA",
+          "title": "Ari Chi — Hot Honey",
+          "durationSeconds": 227
+        },
+        {
+          "youtubeId": "H7uaDi7_fVg",
+          "title": "Milli Moon — Pink Vapors",
+          "durationSeconds": 163
+        },
+        {
+          "youtubeId": "JWr6m8xXqhk",
+          "title": "Gabriel Jacoby — the one",
+          "durationSeconds": 146
+        },
+        {
+          "youtubeId": "3JtH8ahLBNE",
+          "title": "DESTIN CONRAD & kwn — DADAMAN",
+          "durationSeconds": 182
+        },
+        {
+          "youtubeId": "f4BRWnwjA5s",
+          "title": "Columbus Berry — Energy",
+          "durationSeconds": 166
+        },
+        {
+          "youtubeId": "esFfL3K3vpE",
+          "title": "JAVIER SOLARIS — Ur Luv",
+          "durationSeconds": 219
+        },
+        {
+          "youtubeId": "p-hBxixiegY",
+          "title": "Ari Chi — Choosey",
+          "durationSeconds": 227
+        },
+        {
+          "youtubeId": "1xsyodpqBRA",
+          "title": "Nino Breeze — GULF BLVD (feat. Ari Chi)",
+          "durationSeconds": 148
+        },
+        {
+          "youtubeId": "ZLRImBdeOcE",
+          "title": "Milli Moon — Dreamcore / No Clip (feat. _Indie.Indigo)",
+          "durationSeconds": 326
+        },
+        {
+          "youtubeId": "f6K1kL0n9n8",
+          "title": "MIIKA — TENDENCIES (EP Release Party)",
+          "durationSeconds": 479
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Best of 2026",
+      "description": "Selections from Tampa Mixtape: Best of 2026. 100 songs, 100 artists.",
+      "videos": [
+        {
+          "youtubeId": "QJgVwyQAm1Y",
+          "title": "813JG — Ex It",
+          "durationSeconds": 230
+        },
+        {
+          "youtubeId": "lGZr-AO4Swc",
+          "title": "Anberlin — NEVERAFTER",
+          "durationSeconds": 196
+        },
+        {
+          "youtubeId": "aA-HZhZrIF4",
+          "title": "Ari Chi — No Strings Attached",
+          "durationSeconds": 200
+        },
+        {
+          "youtubeId": "3JtH8ahLBNE",
+          "title": "DESTIN CONRAD & kwn — DADAMAN",
+          "durationSeconds": 182
+        },
+        {
+          "youtubeId": "5CUUg8rWGMQ",
+          "title": "Gabriel Jacoby — let's talk about it",
+          "durationSeconds": 181
+        },
+        {
+          "youtubeId": "sk-C71pujDI",
+          "title": "JAVIER SOLARIS — Rainy Dayez (feat. Ari Chi)",
+          "durationSeconds": 251
+        },
+        {
+          "youtubeId": "1cMs3MI9a2M",
+          "title": "Jay Browne — G FRESH",
+          "durationSeconds": 134
+        },
+        {
+          "youtubeId": "xwXP0pXGQyU",
+          "title": "Josiah Queen — demons",
+          "durationSeconds": 201
+        },
+        {
+          "youtubeId": "GkmcoWq95Fw",
+          "title": "K-Ruth — In My Bagg",
+          "durationSeconds": 146
+        },
+        {
+          "youtubeId": "3oN1FvF8OPo",
+          "title": "Loko Velocet — Dope, I MEAN",
+          "durationSeconds": 229
+        },
+        {
+          "youtubeId": "AiubZ8M1y6g",
+          "title": "Lychee Camp — Sunday Scaries",
+          "durationSeconds": 219
+        },
+        {
+          "youtubeId": "AMYNbAeSPbA",
+          "title": "MEL. The 8th — SUPERNATURAL.",
+          "durationSeconds": 104
+        },
+        {
+          "youtubeId": "QUoGgHp96ZA",
+          "title": "Nino Breeze — Type A N***a (feat. Rick Ross, Moneybagg Yo)",
+          "durationSeconds": 247
+        },
+        {
+          "youtubeId": "ji2ajxJuwU0",
+          "title": "Peace Cult — Siren Song",
+          "durationSeconds": 168
+        },
+        {
+          "youtubeId": "-pnc7_acV7Y",
+          "title": "Pet Lizard — Apartment Swimming Pool",
+          "durationSeconds": 169
+        },
+        {
+          "youtubeId": "5HNAY4L3_ns",
+          "title": "Reverya — SHINING",
+          "durationSeconds": 238
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Rock & Alternative",
+      "description": "Guitars from Ybor to St. Pete: alt, emo, post-hardcore, indie rock.",
+      "videos": [
+        {
+          "youtubeId": "1Hl_NBTMELo",
+          "title": "Anberlin — Paperthin Hymn",
+          "durationSeconds": 199
+        },
+        {
+          "youtubeId": "r1MrYUCxfqI",
+          "title": "From First To Last — Your Name In Red Ink",
+          "durationSeconds": 191
+        },
+        {
+          "youtubeId": "c1J0u8o7qxo",
+          "title": "Peace Cult — Never Tell",
+          "durationSeconds": 251
+        },
+        {
+          "youtubeId": "WQkq959Jy40",
+          "title": "Pretty Pity — Whiskey",
+          "durationSeconds": 212
+        },
+        {
+          "youtubeId": "RBkUsi6N5nc",
+          "title": "BURN.M3 — I Love Freestyle",
+          "durationSeconds": 146
+        },
+        {
+          "youtubeId": "M-ZrIAOr4Tw",
+          "title": "Rohna — Don't Come Down",
+          "durationSeconds": 240
+        },
+        {
+          "youtubeId": "uzKqtXAkIPQ",
+          "title": "Pet Lizard — Fixed Gear",
+          "durationSeconds": 208
+        },
+        {
+          "youtubeId": "ahS1Fa_axMk",
+          "title": "From First To Last — Worlds Away",
+          "durationSeconds": 273
+        },
+        {
+          "youtubeId": "ciw31B6It9Y",
+          "title": "Pretty Pity — Started With You",
+          "durationSeconds": 188
+        },
+        {
+          "youtubeId": "rJm4C8prPvg",
+          "title": "Peace Cult — Take Me Away",
+          "durationSeconds": 192
+        },
+        {
+          "youtubeId": "FAc1BYODG9w",
+          "title": "Pretty Pity — SWEET TOOTH",
+          "durationSeconds": 150
+        },
+        {
+          "youtubeId": "vdWHgqFYuPY",
+          "title": "BURN.M3 — Final",
+          "durationSeconds": 77
+        },
+        {
+          "youtubeId": "xexXJ4UaKcg",
+          "title": "Rohna — Nowhere Else To Go",
+          "durationSeconds": 260
+        },
+        {
+          "youtubeId": "-Axk3j_Xp0k",
+          "title": "Pet Lizard — Flowers",
+          "durationSeconds": 221
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Indie & Pop",
+      "description": "Bedroom pop, indie, and singer-songwriters from the Bay.",
+      "videos": [
+        {
+          "youtubeId": "upfLTFxQchc",
+          "title": "Liam Bauman — big star",
+          "durationSeconds": 237
+        },
+        {
+          "youtubeId": "qcO_qH4V2OY",
+          "title": "Lychee Camp — Stuck",
+          "durationSeconds": 196
+        },
+        {
+          "youtubeId": "IM2nMeXvor0",
+          "title": "Josiah Queen — Dusty Bibles",
+          "durationSeconds": 210
+        },
+        {
+          "youtubeId": "5Fe1X8TokTY",
+          "title": "FayRoy — 800 People",
+          "durationSeconds": 357
+        },
+        {
+          "youtubeId": "5qesQO2R5qo",
+          "title": "Pohgoh — Hammer",
+          "durationSeconds": 266
+        },
+        {
+          "youtubeId": "jaTL1cGJhb0",
+          "title": "Jordan Esker & the Hundred Percent — Rust",
+          "durationSeconds": 272
+        },
+        {
+          "youtubeId": "yoCQT65iFw0",
+          "title": "King Complex — Utopos",
+          "durationSeconds": 238
+        },
+        {
+          "youtubeId": "EQMn4IRKVnM",
+          "title": "Idle Friend — Idle Friend",
+          "durationSeconds": 173
+        },
+        {
+          "youtubeId": "nttKJB2uxxM",
+          "title": "Rohna — All Around",
+          "durationSeconds": 220
+        },
+        {
+          "youtubeId": "5c3F3sc4rk4",
+          "title": "2SC, Sam E Hues, J.IN.X. & Kahmeel — OK",
+          "durationSeconds": 172
+        },
+        {
+          "youtubeId": "L0xXEO_Ppq8",
+          "title": "Josiah Queen — out of breath",
+          "durationSeconds": 168
+        },
+        {
+          "youtubeId": "i2yMlxdQF_U",
+          "title": "FayRoy — Take My Eyes",
+          "durationSeconds": 227
+        },
+        {
+          "youtubeId": "A7PvP_kNAmM",
+          "title": "Pohgoh — Business Mode",
+          "durationSeconds": 228
+        },
+        {
+          "youtubeId": "1lpP53IPW1M",
+          "title": "Jordan Esker & the Hundred Percent — My Own Miserable",
+          "durationSeconds": 165
+        },
+        {
+          "youtubeId": "_JjcXWbPJgI",
+          "title": "Rohna — Departure",
+          "durationSeconds": 281
+        },
+        {
+          "youtubeId": "5AOV_oswRNg",
+          "title": "Jordan Esker & the Hundred Percent — Platitudes",
+          "durationSeconds": 224
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "name": "Late Night",
+      "description": "Electronic, house, and synth transmissions after dark.",
+      "videos": [
+        {
+          "youtubeId": "Xn5JfJcadgw",
+          "title": "Akasha System — Green Sky",
+          "durationSeconds": 340
+        },
+        {
+          "youtubeId": "mhzsJ2tFgLs",
+          "title": "Ortrotasce — World Un Related",
+          "durationSeconds": 298
+        },
+        {
+          "youtubeId": "p-c70tFvgHM",
+          "title": "Loko Velocet — Somebody Somewhere",
+          "durationSeconds": 231
+        },
+        {
+          "youtubeId": "41Na1eHkv5w",
+          "title": "Nilla Green — My Crazy Mind",
+          "durationSeconds": 164
+        },
+        {
+          "youtubeId": "IidlNbX3T-Q",
+          "title": "P.SUS — Wind In The Trees",
+          "durationSeconds": 175
+        },
+        {
+          "youtubeId": "iZARtIDlj94",
+          "title": "Akasha System — Lost Light",
+          "durationSeconds": 392
+        },
+        {
+          "youtubeId": "XRhA1DdaOIc",
+          "title": "Ortrotasce — Rare Words",
+          "durationSeconds": 296
+        },
+        {
+          "youtubeId": "fUBKrCaxlxU",
+          "title": "Milli Moon — Save Room: Silent Hill",
+          "durationSeconds": 128
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "name": "Underground",
+      "description": "Alt rap, experimental, and the next wave out of 813.",
+      "videos": [
+        {
+          "youtubeId": "MVxUW-wNQ3c",
+          "title": "Deleteeglitch x Knux — The Familiar Classics We All Know and Love",
+          "durationSeconds": 126
+        },
+        {
+          "youtubeId": "KEbMlVyftZo",
+          "title": "MEL. The 8th — TAP TAP REVENGE.",
+          "durationSeconds": 219
+        },
+        {
+          "youtubeId": "Ab9MsO3QmZ4",
+          "title": "Notsew — Maydell / Good Bad Luck (feat. Rozell Coffie)",
+          "durationSeconds": 123
+        },
+        {
+          "youtubeId": "hEV2Q47qmsY",
+          "title": "Phxntom33 — Wake UP",
+          "durationSeconds": 157
+        },
+        {
+          "youtubeId": "NxCZULJIhkc",
+          "title": "Nonamus — Lean Back (feat. Devonchyy)",
+          "durationSeconds": 212
+        },
+        {
+          "youtubeId": "AmUVdu6bAUE",
+          "title": "Cee Notez — Suavecito",
+          "durationSeconds": 149
+        },
+        {
+          "youtubeId": "ZMEaUgYsq1s",
+          "title": "813JG — Delorean",
+          "durationSeconds": 128
+        },
+        {
+          "youtubeId": "VnKprYEAl3Q",
+          "title": "Deleteeglitch — Sun Turn 2 Ice",
+          "durationSeconds": 168
+        },
+        {
+          "youtubeId": "faWqTYWWibU",
+          "title": "Notsew — Wild Flower (feat. 9henom)",
+          "durationSeconds": 195
+        },
+        {
+          "youtubeId": "3_C-5nTDsJ4",
+          "title": "MEL. The 8th — JOSE CUERVO",
+          "durationSeconds": 256
+        },
+        {
+          "youtubeId": "5vZCjgU5LNM",
+          "title": "Phxntom33 — Luna",
+          "durationSeconds": 167
+        },
+        {
+          "youtubeId": "EBRetsXJFzI",
+          "title": "Nico Sweet & Sam Illy — Rosada Pt. 2",
+          "durationSeconds": 107
+        },
+        {
+          "youtubeId": "tLd3BWXp_fI",
+          "title": "Notsew — Tropics",
+          "durationSeconds": 80
+        },
+        {
+          "youtubeId": "KpafIZETg_g",
+          "title": "Pimptress — Babydaddy (PimpMix)",
+          "durationSeconds": 256
+        },
+        {
+          "youtubeId": "DALHtuaN6A8",
+          "title": "Flogo — Sticky",
+          "durationSeconds": 115
+        },
+        {
+          "youtubeId": "iH0mpCnRyxI",
+          "title": "92Legend — Save Me",
+          "durationSeconds": 122
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "name": "Tampa Heavy",
+      "description": "Death metal, hardcore, and punk from the city that invented it.",
+      "videos": [
+        {
+          "youtubeId": "vlgiWBCbCJk",
+          "title": "Cannibal Corpse — Hammer Smashed Face",
+          "durationSeconds": 244
+        },
+        {
+          "youtubeId": "IJkMrl4AG8w",
+          "title": "Deicide — Homage for Satan",
+          "durationSeconds": 258
+        },
+        {
+          "youtubeId": "rE34z7uVjSM",
+          "title": "Obituary — The End Complete",
+          "durationSeconds": 257
+        },
+        {
+          "youtubeId": "lyPvUIt_YWg",
+          "title": "Morbid Angel — God of Emptiness",
+          "durationSeconds": 260
+        },
+        {
+          "youtubeId": "Efi1YAyN5TY",
+          "title": "Reverya — WISTERIA",
+          "durationSeconds": 206
+        },
+        {
+          "youtubeId": "kPuA84v5RW4",
+          "title": "Cold Steel — No Escape",
+          "durationSeconds": 182
+        },
+        {
+          "youtubeId": "48GQASMpxnM",
+          "title": "Horsewhip — Plague Machine",
+          "durationSeconds": 152
+        },
+        {
+          "youtubeId": "PqEeh0Zu_Yw",
+          "title": "Arcane Arcade — The Worst Thing I Could Hear",
+          "durationSeconds": 182
+        },
+        {
+          "youtubeId": "482tDopNzoc",
+          "title": "Cannibal Corpse — Evisceration Plague",
+          "durationSeconds": 270
+        },
+        {
+          "youtubeId": "NfglcPPaLJk",
+          "title": "Deicide — Conviction",
+          "durationSeconds": 196
+        },
+        {
+          "youtubeId": "H-4r3ZjRhts",
+          "title": "Obituary — Dying of Everything",
+          "durationSeconds": 286
+        },
+        {
+          "youtubeId": "M0kjr1xesZ8",
+          "title": "Morbid Angel — Rapture",
+          "durationSeconds": 255
+        },
+        {
+          "youtubeId": "gizh6d4-ZaM",
+          "title": "Reverya — LOST",
+          "durationSeconds": 299
+        },
+        {
+          "youtubeId": "Y_EXx1l1R9k",
+          "title": "Cold Steel — Blacksmith of Damnation",
+          "durationSeconds": 245
+        },
+        {
+          "youtubeId": "DqTeGt6ZHQs",
+          "title": "Cannibal Corpse — Priests of Sodom",
+          "durationSeconds": 213
+        },
+        {
+          "youtubeId": "9Pj67ZU89i4",
+          "title": "Deicide — Bury the Cross... With Your Christ",
+          "durationSeconds": 209
+        },
+        {
+          "youtubeId": "ZQICnj5pPKs",
+          "title": "Morbid Angel — Blessed Are the Sick",
+          "durationSeconds": 298
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+/* VHS shelf: cassettes standing spine-out, the active one pulled face-out above the row. */
+
+@layer utilities {
+  .vhs-shelf {
+    --tape-w: 24px;
+    --tape-h: 156px;
+    --tape-side: 4px;
+    --spine-font: 11px;
+    --face-w: 190px;
+  }
+  @media (min-width: 640px) {
+    .vhs-shelf {
+      --tape-w: 28px;
+      --tape-h: 178px;
+      --spine-font: 12px;
+      --face-w: 330px;
+    }
+  }
+
+  /* ---------- the cassette standing on its end ---------- */
+  .vhs-tape {
+    position: relative;
+    width: var(--tape-w);
+    height: var(--tape-h);
+    flex: 0 0 auto;
+    margin-right: var(--tape-side);
+    border-radius: 2px 2px 1px 1px;
+    cursor: pointer;
+    /* rounded black ABS spine: specular runs down at ~1/3 width */
+    background:
+      linear-gradient(90deg, #060607 0%, #1a1b1e 18%, #2b2c30 34%, #232428 40%, #16171a 60%, #0d0d0f 82%, #060606 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      inset 0 -1px 0 #000,
+      inset 1px 0 0 rgba(255, 255, 255, 0.03),
+      0 2px 4px rgba(0, 0, 0, 0.85),
+      0 8px 10px -4px rgba(0, 0, 0, 0.6);
+    transform-origin: 50% 100%;
+  }
+  .vhs-tape::after {
+    /* faint plastic grain */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url('/assets/tex-plastic-black.jpg') center / 160px 160px;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  /* right-hand face: the box is seen a hair from the left */
+  .vhs-tape-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(-1 * var(--tape-side));
+    width: var(--tape-side);
+    background: linear-gradient(90deg, #0d0d0f, #050506);
+    border-radius: 0 1px 1px 0;
+    transform: skewY(-2deg);
+    transform-origin: 0 100%;
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.03);
+  }
+  /* top face */
+  .vhs-tape-top {
+    position: absolute;
+    left: 0;
+    right: calc(-1 * var(--tape-side));
+    top: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, #35363b, #26272b 70%, #1c1d20);
+    transform: skewX(-40deg);
+    transform-origin: 0 100%;
+  }
+  /* the tape-door seam near the top of the spine and the screw dimples */
+  .vhs-tape-seam {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 7px;
+    height: 2px;
+    background: linear-gradient(#000, rgba(255, 255, 255, 0.05));
+  }
+  .vhs-screw {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b2c30, #000 70%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .vhs-screw.tl { left: 3px; top: 2px; }
+  .vhs-screw.tr { right: 3px; top: 2px; }
+  .vhs-screw.bl { left: 3px; bottom: 3px; }
+  .vhs-screw.br { right: 3px; bottom: 3px; }
+
+  /* the channel-number price-sticker at the foot of the spine */
+  .vhs-numdot {
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff7d6, #efe3b0);
+    color: #1b2a6b;
+    font: 700 7.5px/11px 'Inter', sans-serif;
+    text-align: center;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.6);
+    transform: rotate(var(--tilt, 0deg));
+  }
+  @media (min-width: 640px) {
+    .vhs-numdot { width: 13px; height: 13px; margin-left: -6.5px; font-size: 8.5px; line-height: 13px; bottom: 7px; }
+  }
+
+  /* the spine label is laid out horizontally then rotated -90deg so it reads bottom-to-top */
+  .vhs-spine-label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--tape-h) * 0.84);
+    height: calc(var(--tape-w) * 0.8);
+    margin-top: -6px;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  /* ---------- the label sticker (shared by spine and face) ---------- */
+  .vhs-label {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #d9d9d9;
+    background: #f5f5f2;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.5);
+    transform: rotate(var(--tilt, 0deg));
+    color: #111;
+  }
+  .vhs-label::after {
+    /* paper grain */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/assets/tex-paper-white.jpg') center / 300px 176px;
+    opacity: 0.28;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .vhs-label.is-spine { flex-direction: row; }
+  .vhs-label.is-face { flex-direction: column; }
+
+  .lbl-band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding: 0 3px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .is-spine .lbl-band { width: 21%; font-size: 6.5px; justify-content: center; padding: 0 2px; }
+  .is-face .lbl-band { height: 30%; font-size: calc(var(--face-w) * 0.031); padding: 0 2.5%; }
+  .lbl-grade { font-weight: 600; letter-spacing: 0.02em; opacity: 0.9; }
+  .is-spine .lbl-grade { display: none; }
+
+  .lbl-stripe { flex: 0 0 auto; }
+  .is-spine .lbl-stripe { width: 2px; }
+  .is-face .lbl-stripe { height: 3px; }
+
+  .lbl-write {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    overflow: hidden;
+    /* two faint rule lines */
+    background-image:
+      linear-gradient(var(--rule, #cfcfcf), var(--rule, #cfcfcf)),
+      linear-gradient(var(--rule, #cfcfcf), var(--rule, #cfcfcf));
+    background-size: 100% 1px, 100% 1px;
+    background-position: 0 36%, 0 78%;
+    background-repeat: no-repeat;
+  }
+  .is-face .lbl-write { flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 3%; gap: 0; }
+
+  .lbl-ink {
+    font-family: 'Permanent Marker', 'Comic Sans MS', cursive;
+    font-size: var(--spine-font);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--ink, #1b2a6b);
+    opacity: 0.92;
+    /* ink bleed: an 8% ghost offset one pixel */
+    text-shadow: 1px 0 0 color-mix(in srgb, var(--ink, #1b2a6b) 8%, transparent);
+    transform: translateY(1px) rotate(-0.4deg);
+    padding-top: 2px;
+  }
+  .is-face .lbl-ink { font-size: calc(var(--face-w) * 0.046); line-height: 1.1; padding-top: 0; transform: none; }
+  .lbl-note {
+    font-family: 'Permanent Marker', cursive;
+    font-size: calc(var(--face-w) * 0.029);
+    line-height: 1;
+    color: var(--ink, #1b2a6b);
+    opacity: 0.8;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .lbl-sp {
+    flex: 0 0 auto;
+    margin-left: 3px;
+    width: 13px;
+    height: 13px;
+    border: 1px solid var(--ink, #1b2a6b);
+    border-radius: 50% 45% 50% 48%;
+    font: 7px/12px 'Permanent Marker', cursive;
+    text-align: center;
+    color: var(--ink, #1b2a6b);
+    opacity: 0.85;
+    transform: rotate(8deg);
+  }
+  /* peeled corner, bottom-right */
+  .lbl-peel {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 5px;
+    height: 5px;
+    background: linear-gradient(135deg, #e9e9e4 0 50%, #141518 50%);
+    box-shadow: -1px -1px 2px rgba(0, 0, 0, 0.45);
+    z-index: 2;
+  }
+  .is-face .lbl-peel { width: 8px; height: 8px; }
+  /* strip of masking tape stuck over the label */
+  .lbl-masking {
+    position: absolute;
+    left: 22%;
+    right: 4%;
+    top: 50%;
+    height: 72%;
+    transform: translateY(-50%) rotate(0.6deg);
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, rgba(241, 230, 198, 0.95), rgba(228, 214, 176, 0.95));
+    clip-path: polygon(0 10%, 2% 0, 98% 4%, 100% 20%, 99% 55%, 100% 90%, 97% 100%, 3% 96%, 1% 70%);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    z-index: 3;
+  }
+  .is-face .lbl-masking { left: 6%; right: 30%; top: 58%; height: 46%; }
+
+  /* ----- the five brand systems ----- */
+  .brand-tdk { --rule: #cfcfcf; }
+  .brand-tdk .lbl-band { background: #111214; color: #fff; }
+  .brand-tdk .lbl-stripe { background: #e2231a; }
+  .brand-tdk .lbl-grade { font-family: 'Inter', sans-serif; font-stretch: condensed; color: #fff; }
+
+  .brand-maxell { background: #121214; border-color: #3a3a3e; --rule: #9db2d9; }
+  .brand-maxell .lbl-band { background: linear-gradient(90deg, #c9a227, #e8c76a 60%, #c9a227); color: #111; font-style: italic; box-shadow: 0 1px 0 #fff; }
+  .is-face.brand-maxell .lbl-band { background: linear-gradient(180deg, #e8c76a, #c9a227); }
+  .brand-maxell .lbl-stripe { background: #121214; }
+  .brand-maxell .lbl-write { background-color: #e9e9e4; }
+  .brand-maxell .lbl-grade { color: #7a5a10; }
+
+  .brand-sony { background: linear-gradient(90deg, #b7b8bd, #e4e5e8 50%, #aeafb4); border-color: #9a9a9e; --rule: #c4c4c8; }
+  .brand-sony .lbl-band { background: #0b3ea8; color: #fff; }
+  .brand-sony .lbl-stripe { background: #d7262c; }
+  .brand-sony .lbl-write { background-color: #fafafa; }
+  .brand-sony .lbl-grade { color: #fff; }
+
+  .brand-fuji { --rule: #d2d2d2; }
+  .brand-fuji .lbl-band { background: #1a7f3c; color: #fff; }
+  .brand-fuji .lbl-stripe { background: #d6b95b; }
+  .brand-fuji .lbl-write::before {
+    /* orange accent wedge at the far end */
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: linear-gradient(to bottom left, #ea5a1e 50%, transparent 50%);
+  }
+  .is-face.brand-fuji .lbl-write::before { width: 26px; }
+  .brand-fuji .lbl-grade { color: #fff; }
+
+  .brand-house { background: #0d0d0f; border-color: #2c2c30; --rule: rgba(255, 255, 255, 0.12); --ink: #e8e8ea; }
+  .brand-house .lbl-band { background: #ff656c; color: #46e3ff; font-family: 'Monoton', 'Impact', sans-serif; font-weight: 400; letter-spacing: 0.02em; text-shadow: 0 0 4px rgba(70, 227, 255, 0.6); }
+  .is-spine.brand-house .lbl-band { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 6.5px; text-shadow: none; width: 24%; }
+  .is-face.brand-house .lbl-band { font-size: calc(var(--face-w) * 0.034); }
+  .brand-house .lbl-stripe { background: #46e3ff; }
+  .brand-house .lbl-grade { font-family: 'VT323', monospace; font-size: calc(var(--face-w) * 0.031); letter-spacing: 0.1em; color: #111; }
+  .brand-house .lbl-peel { background: linear-gradient(135deg, #2a2a2e 0 50%, #141518 50%); }
+
+  /* ---------- face-out card for the active tape ---------- */
+  .vhs-face {
+    position: relative;
+    width: var(--face-w);
+    aspect-ratio: 1000 / 555;
+    /* Leaning back against the row of spines, feet on the plank */
+    transform-origin: 50% 100%;
+    transform: perspective(900px) rotateX(9deg);
+    filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.7)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  }
+  .vhs-face-slot {
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .vhs-face-slot::after {
+    /* contact shadow where the tape meets the wood */
+    content: '';
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -2px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    filter: blur(3px);
+  }
+  .vhs-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    pointer-events: none;
+  }
+  .vhs-face-label {
+    position: absolute;
+    left: 9%;
+    width: 82%;
+    top: 69.5%;
+    height: 26%;
+  }
+  .vhs-face-hub {
+    position: absolute;
+    top: 52.5%;
+    width: 11%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+  }
+  .vhs-face-hub.left { left: 18.8%; }
+  .vhs-face-hub.right { left: 81.4%; }
+  .vhs-face-hub svg { width: 100%; height: 100%; display: block; }
+  .vhs-face-hub.spin svg { animation: vhs-spin 6s linear infinite; }
+  @keyframes vhs-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .vhs-face-hub.spin svg { animation: none; }
+  }
+
+  /* ---------- the plank ---------- */
+  .vhs-plank {
+    position: relative;
+    height: 13px;
+    border-radius: 2px 2px 0 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 30%, rgba(0, 0, 0, 0.1) 100%),
+      url('/assets/tex-wood-veneer-walnut.jpg') center / 720px 200px repeat-x;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  }
+  .vhs-plank::before {
+    /* dust catching light along the front arris */
+    content: '';
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 220, 0.45) 30%, rgba(255, 240, 220, 0.6) 55%, transparent);
+    filter: blur(0.3px);
+  }
+  .vhs-plank-edge {
+    height: 7px;
+    border-radius: 0 0 2px 2px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6)),
+      url('/assets/tex-wood-veneer-dark.jpg') center / 720px 200px repeat-x;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.8), 0 14px 18px rgba(0, 0, 0, 0.7);
+  }
+  .vhs-bracket {
+    position: absolute;
+    top: 100%;
+    width: 12px;
+    height: 18px;
+    background: linear-gradient(90deg, #1a1a1c, #3a3a3e 40%, #17171a);
+    border-radius: 0 0 2px 2px;
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 4px 6px rgba(0, 0, 0, 0.6);
+  }
+  .vhs-bracket::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #8a8a90, #2a2a2e 70%);
+  }
+  .vhs-plank-shadow {
+    height: 34px;
+    width: 96%;
+    margin: 0 auto;
+    background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(0, 0, 0, 0.65), transparent 70%);
+  }
+}

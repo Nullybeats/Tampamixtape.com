@@ -1,0 +1,433 @@
+/*
+ * The listings channel. A 1990s cable guide on a second CRT: navy field,
+ * yellow bevelled header pills, program blocks in cyan / maroon / brown with
+ * white bold type and a hard black shadow. No mix-blend-mode anywhere.
+ */
+
+@layer utilities {
+  .guide-bezel {
+    --guide-yellow: #f5e14a;
+    --guide-row-h: 66px;
+    --guide-gap: 4px;
+    --guide-row-pitch: calc(var(--guide-row-h) + var(--guide-gap));
+    --guide-chan-w: 96px;
+    --guide-font: 'Archivo', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    padding: 10px;
+    border-radius: 18px;
+    background:
+      linear-gradient(160deg, #26262a 0%, #121214 40%, #060607 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      inset 0 -1px 0 rgba(0,0,0,0.9),
+      0 40px 80px -30px rgba(0,0,0,0.9),
+      0 10px 24px rgba(0,0,0,0.55),
+      0 0 120px -20px rgba(30,70,200,0.28),
+      0 60px 140px -40px rgba(30,70,200,0.22);
+    font-family: var(--guide-font);
+    color: #fff;
+  }
+  @media (max-width: 767px) {
+    .guide-bezel {
+      --guide-row-h: 60px;
+      --guide-gap: 3px;
+      --guide-chan-w: 80px;
+      padding: 7px;
+      border-radius: 14px;
+    }
+  }
+
+  .guide-screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px / 14px;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% 40%, rgba(40, 80, 200, 0.22), transparent 70%),
+      linear-gradient(180deg, #0c1f82 0%, #0a1a70 45%, #061250 100%);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6), inset 0 0 50px rgba(0,0,0,0.45);
+  }
+  .guide-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.16) 2px 3px);
+  }
+  .guide-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse 100% 90% at 50% 50%, transparent 60%, rgba(0,0,0,0.5) 100%),
+      linear-gradient(110deg, rgba(255,255,255,0.05) 0%, transparent 30%);
+  }
+
+  /* ---------- Promo ---------- */
+  .guide-promo {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    min-height: 290px;
+  }
+  .guide-promo-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 28px;
+    text-align: center;
+    background: linear-gradient(180deg, #112aa0 0%, #0c1f82 100%);
+  }
+  .guide-promo-line {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(18px, 1.9vw, 26px);
+    line-height: 1.15;
+    color: var(--guide-yellow);
+    text-shadow: 2px 2px 0 #000, 0 0 6px rgba(0,0,0,0.6);
+    overflow-wrap: anywhere;
+  }
+  .guide-promo-channel,
+  .guide-promo-day { color: #f4f4f4; }
+  .guide-promo-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: clamp(17px, 1.7vw, 23px);
+  }
+  .guide-tag {
+    display: inline-block;
+    vertical-align: 0.12em;
+    margin-left: 0.4em;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 0.55em;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    color: #fff;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #5b6b87 0%, #2c3a57 100%);
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,0.55),
+      inset -1px -1px 0 rgba(0,0,0,0.7),
+      1px 1px 0 #000;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .guide-promo-art {
+    position: relative;
+    overflow: hidden;
+    background: #0a1a70;
+  }
+  .guide-promo-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.78) contrast(0.95) brightness(0.92) blur(0.3px);
+  }
+  .guide-promo-blank {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(60, 110, 240, 0.35), transparent 70%),
+      linear-gradient(180deg, #112aa0 0%, #0c1f82 100%);
+  }
+  .guide-promo-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 14px 16px 16px;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 100%);
+  }
+  .guide-promo-artist {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(22px, 2.6vw, 34px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #f28c28;
+    text-shadow: 2px 2px 0 #000, 0 0 8px rgba(0,0,0,0.7);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .guide-promo-song {
+    margin: 4px 0 0;
+    font-weight: 700;
+    font-size: clamp(12px, 1.1vw, 15px);
+    color: #fff;
+    text-shadow: 1px 1px 0 #000, 0 0 6px rgba(0,0,0,0.8);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 767px) {
+    .guide-promo {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .guide-promo-art { order: -1; aspect-ratio: 16 / 9; }
+    .guide-promo-text { gap: 8px; padding: 16px 14px; }
+    .guide-promo-line { font-size: 17px; }
+    .guide-promo-title { font-size: 16px; }
+  }
+
+  /* ---------- Grid ---------- */
+  .guide-grid {
+    position: relative;
+    padding: var(--guide-gap) var(--guide-gap) 0;
+    background: linear-gradient(180deg, #050e3a 0%, #071247 100%);
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.7);
+  }
+  .guide-cell {
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,0.38),
+      inset -1px -1px 0 rgba(0,0,0,0.65),
+      0 1px 0 rgba(0,0,0,0.6);
+  }
+  .guide-head {
+    display: grid;
+    grid-template-columns: var(--guide-chan-w) 1fr;
+    gap: var(--guide-gap);
+    margin-bottom: var(--guide-gap);
+  }
+  .guide-head-slots {
+    display: grid;
+    gap: var(--guide-gap);
+  }
+  .guide-head-cell {
+    justify-content: center;
+    height: 36px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 0.01em;
+    color: var(--guide-yellow);
+    text-shadow: 2px 2px 0 #000;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #243b6a 0%, #16284d 100%);
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,0.32),
+      inset -1px -1px 0 rgba(0,0,0,0.75),
+      0 1px 0 rgba(0,0,0,0.7);
+  }
+  .guide-clock {
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 7px 0 9px;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .guide-clock time { flex: 1 1 auto; text-align: center; }
+  .guide-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    color: var(--guide-yellow);
+    background: rgba(0,0,0,0.45);
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.2), inset -1px -1px 0 rgba(0,0,0,0.6);
+    cursor: pointer;
+  }
+  .guide-toggle:focus-visible {
+    outline: 2px solid var(--guide-yellow);
+    outline-offset: 1px;
+  }
+
+  .guide-viewport {
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--guide-visible) * var(--guide-row-pitch));
+  }
+  .guide-grid.is-expanded .guide-viewport { height: auto; }
+  .guide-track {
+    display: flex;
+    flex-direction: column;
+    gap: var(--guide-gap);
+    transition: transform 0.5s ease;
+    will-change: transform;
+  }
+  .guide-track.is-snapping { transition: none; }
+  .guide-grid.is-expanded .guide-track { transition: none; }
+
+  .guide-row {
+    display: grid;
+    grid-template-columns: var(--guide-chan-w) 1fr;
+    gap: var(--guide-gap);
+    flex: 0 0 auto;
+    height: var(--guide-row-h);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+  .guide-row:focus-visible {
+    box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--guide-yellow);
+  }
+  .guide-row:hover .guide-prog { filter: brightness(1.1); }
+
+  .guide-chan {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    padding: 0 4px;
+    text-align: center;
+    color: var(--guide-yellow);
+    text-shadow: 2px 2px 0 #000;
+    background: linear-gradient(180deg, #16284d 0%, #0d1a3a 100%);
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,0.3),
+      inset -1px -1px 0 rgba(0,0,0,0.8),
+      0 1px 0 rgba(0,0,0,0.7);
+  }
+  .guide-chan-num {
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .guide-chan-name {
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .guide-row.is-active .guide-chan-num { color: #fff; }
+
+  .guide-programs {
+    position: relative;
+    display: grid;
+    height: 100%;
+    column-gap: 0;
+    min-width: 0;
+  }
+  .guide-prog {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    margin: 0 calc(var(--guide-gap) / 2);
+    padding: 0 8px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.12;
+    text-shadow: 2px 2px 0 #000;
+    overflow: hidden;
+  }
+  .guide-prog:first-child { margin-left: 0; }
+  .guide-prog:last-child { margin-right: 0; }
+  .guide-prog.has-prev { padding-left: 22px; }
+  .guide-prog.has-next { padding-right: 22px; }
+  .guide-prog-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .guide-prog-time { white-space: nowrap; }
+  /* 3-4 minute cells: start time on its own line, song on one line with an ellipsis. */
+  .guide-prog.is-narrow .guide-prog-text { display: block; }
+  .guide-prog.is-narrow .guide-prog-time { display: block; }
+  .guide-prog.is-narrow .guide-quoted {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .guide-fill-cyan .guide-prog   { background: linear-gradient(180deg, #3a8de0 0%, #2a74c8 100%); }
+  .guide-fill-maroon .guide-prog { background: linear-gradient(180deg, #96222f 0%, #7a1a25 100%); }
+  .guide-fill-brown .guide-prog  { background: linear-gradient(180deg, #74513f 0%, #5e4033 100%); }
+  .guide-prog.is-now {
+    filter: brightness(1.18) saturate(1.1);
+    box-shadow:
+      inset 0 0 0 2px var(--guide-yellow),
+      inset 3px 3px 0 rgba(255,255,255,0.35),
+      inset -3px -3px 0 rgba(0,0,0,0.6);
+  }
+
+  /* Chevrons: a white triangle with the same hard shadow as the type. */
+  .guide-chev {
+    position: absolute;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+    transform: translateY(-50%);
+    filter: drop-shadow(2px 2px 0 #000);
+  }
+  .guide-chev-l { left: 5px; border-right: 10px solid #fff; }
+  .guide-chev-r { right: 5px; border-left: 10px solid #fff; }
+
+  .guide-quoted { quotes: none; }
+
+  /* ---------- Footer ---------- */
+  .guide-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px 9px;
+    background: linear-gradient(180deg, #071247 0%, #050d33 100%);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--guide-yellow);
+    text-shadow: 1px 1px 0 #000;
+    text-transform: uppercase;
+  }
+  .guide-foot a {
+    color: #fff;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .guide-foot a:hover { text-decoration: underline; }
+  .guide-foot a:focus-visible { outline: 2px solid var(--guide-yellow); outline-offset: 2px; }
+
+  @media (max-width: 767px) {
+    .guide-head-cell { height: 32px; font-size: 14px; border-radius: 8px; }
+    .guide-clock { font-size: 13px; padding: 0 5px 0 6px; }
+    .guide-chan-num { font-size: 19px; }
+    .guide-chan-name { font-size: 10px; }
+    .guide-prog { font-size: 13px; padding: 0 6px; line-height: 1.1; }
+    .guide-prog.has-prev { padding-left: 16px; }
+    .guide-prog.has-next { padding-right: 16px; }
+    .guide-chev { border-top-width: 8px; border-bottom-width: 8px; }
+    .guide-chev-l { left: 4px; border-right-width: 7px; }
+    .guide-chev-r { right: 4px; border-left-width: 7px; }
+    .guide-foot { font-size: 10px; padding: 7px 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-track { transition: none; }
+  }
+}
+
+@layer utilities {
+  .guide-promo-premiere { font-size: 0.78em; opacity: 0.95; }
+  .guide-tag--hot { background: #c42a1f; color: #fff; border-color: #ff8a7a; }
+}
