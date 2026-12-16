@@ -896,6 +896,24 @@ router.get('/tv/channels', requireAdmin, async (req, res) => {
   }
 });
 
+// POST /api/admin/tv/seed - load the starter lineup (adds what is missing, never deletes)
+router.post('/tv/seed', requireAdmin, async (req, res) => {
+  try {
+    const { seedTvChannels } = require('../scripts/seed-tv-channels');
+    const lines = [];
+    await seedTvChannels({ log: (m) => lines.push(m) });
+    cache.del(TV_CACHE_KEY);
+    const channels = await prisma.tvChannel.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { number: 'asc' }],
+      include: TV_CHANNEL_INCLUDE,
+    });
+    res.json({ channels, log: lines });
+  } catch (error) {
+    console.error('Admin seed TV channels error:', error);
+    res.status(500).json({ error: `Could not load the starter lineup: ${error.message}` });
+  }
+});
+
 // POST /api/admin/tv/channels - create a channel
 router.post('/tv/channels', requireAdmin, async (req, res) => {
   try {

@@ -290,6 +290,20 @@ export function TvChannelsPanel() {
     load()
   }, [load])
 
+  const [seeding, setSeeding] = useState(false)
+  const seedLineup = async () => {
+    setSeeding(true)
+    try {
+      const data = await authed('/tv/seed', { method: 'POST' })
+      setChannels(data.channels || [])
+      toast.success(`Loaded the starter lineup: ${(data.channels || []).length} channels`)
+    } catch (e) {
+      toast.error(e.message)
+    } finally {
+      setSeeding(false)
+    }
+  }
+
   const replaceChannel = (updated) =>
     setChannels((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
 
@@ -386,9 +400,15 @@ export function TvChannelsPanel() {
         </div>
       ) : channels.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            No channels yet. Add one above, or run <code className="font-mono text-xs">node scripts/seed-tv-channels.js</code> on
-            the API to load the starter lineup.
+          <CardContent className="py-12 text-center text-muted-foreground space-y-4">
+            <p>
+              No channels yet, so the TV is playing the lineup built into the app. Load that lineup here to curate it,
+              or add a channel above.
+            </p>
+            <Button onClick={seedLineup} disabled={seeding}>
+              {seeding && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Load the starter lineup
+            </Button>
           </CardContent>
         </Card>
       ) : (
