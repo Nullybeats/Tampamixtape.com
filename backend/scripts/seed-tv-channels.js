@@ -10,7 +10,12 @@ const path = require('path');
 const fs = require('fs');
 const prisma = require('../services/db');
 
-const SOURCE = path.resolve(__dirname, '../../tv/src/data/channels.json');
+// Prefer the TV app's lineup when the whole repo is checked out; fall back to the backend's copy
+const SOURCES = [
+  path.resolve(__dirname, '../../tv/src/data/channels.json'),
+  path.resolve(__dirname, '../data/tv-channels.json'),
+];
+const SOURCE = SOURCES.find((f) => fs.existsSync(f)) || SOURCES[1];
 
 async function seedTvChannels({ replace = false, log = console.log } = {}) {
   const { channels } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
