@@ -54,3 +54,9 @@ Downloaded 2026-12-15. Each photo was resized to 2400px wide, lightly gaussian-b
 | File | Source | Author | License | Notes |
 |---|---|---|---|---|
 | `tv-pvm-1800.webp`, `tv-pvm-900.webp` | https://sketchfab.com/3d-models/sony-pvm-14l2-crt-tv-4ca6970fb64e4305b5e8d3e72ee87f13 | ysobreira393 (https://sketchfab.com/ysobreira393) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | Rendered head-on in Blender 5 with the screen as a holdout (transparent); manufacturer marks painted out of the textures. Credit line: This work is based on "Sony_pvm-14l2_crt_tv" by ysobreira393 licensed under CC-BY-4.0. |
+
+## Share image
+
+| File | Source | License |
+| --- | --- | --- |
+| og-image.jpg | Tampa Mixtape TV logo, supplied by Tampa Mixtape | Owned by Tampa Mixtape |
