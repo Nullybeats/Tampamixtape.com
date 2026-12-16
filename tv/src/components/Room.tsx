@@ -2,9 +2,10 @@ import { useEffect, type ReactNode } from 'react'
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion'
 import { useTv } from '../context/TvContext'
 import '../styles/wall.css'
+import { asset } from '../lib/asset'
 
-const BACKDROP_LIT = '/assets/bg-studio-warm-bokeh.jpg'
-const BACKDROP_DARK = '/assets/bg-studio-stage-gels.jpg'
+const BACKDROP_LIT = asset('/assets/bg-studio-warm-bokeh.jpg')
+const BACKDROP_DARK = asset('/assets/bg-studio-stage-gels.jpg')
 
 /**
  * A late-night music TV control room, 1989. Behind the desk, out of focus,

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:tv",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:tv": "npm --prefix ../tv ci --no-audit --no-fund && TV_OUT_DIR=../frontend/dist/tv npm --prefix ../tv run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

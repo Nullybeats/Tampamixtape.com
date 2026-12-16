@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useTv } from '../context/TvContext'
 import '../styles/tv.css'
+import { asset } from '../lib/asset'
 
 /**
  * Live controls laid over the monitor plate's own painted buttons and knob.
@@ -70,7 +71,7 @@ function VolumeSprite() {
       data-muted={muted}
       style={{ left: `${KNOB.left}%`, top: `${KNOB.top}%`, width: `${KNOB.w}%`, height: `${KNOB.h}%` }}
     >
-      <img src="/assets/tv-pvm-knob.png" alt="" draggable={false} style={{ transform: `rotate(${rotation}deg)` }} />
+      <img src={asset("/assets/tv-pvm-knob.png")} alt="" draggable={false} style={{ transform: `rotate(${rotation}deg)` }} />
     </button>
   )
 }

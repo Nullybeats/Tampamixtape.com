@@ -7,6 +7,7 @@ import { YoutubeScreen } from './YoutubeScreen'
 import { useTv } from '../context/TvContext'
 import { useCompactGuide } from '../hooks/useCompactGuide'
 import '../styles/tv.css'
+import { asset } from '../lib/asset'
 
 /**
  * Geometry of the rendered monitor plate (public/assets/tv-pvm-*.webp), as
@@ -63,8 +64,8 @@ export const TvHardware = forwardRef<HTMLDivElement, { className?: string }>(fun
 
         {/* The monitor itself */}
         <img
-          src="/assets/tv-pvm-1800.webp"
-          srcSet="/assets/tv-pvm-900.webp 900w, /assets/tv-pvm-1800.webp 1800w"
+          src={asset("/assets/tv-pvm-1800.webp")}
+          srcSet={`${asset("/assets/tv-pvm-900.webp")} 900w, ${asset("/assets/tv-pvm-1800.webp")} 1800w`}
           sizes="(max-width: 767px) 96vw, 1100px"
           alt=""
           draggable={false}

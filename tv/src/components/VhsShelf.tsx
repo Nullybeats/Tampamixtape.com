@@ -4,13 +4,14 @@ import { useTv } from "../context/TvContext";
 import type { NowPlaying } from "../types";
 import { ReelHub, TapeLabel, lookFor } from "./VhsTape";
 import "../styles/vhs.css";
+import { asset } from "../lib/asset"
 
 interface Props {
   nowByChannel: Map<number, NowPlaying>;
   className?: string;
 }
 
-const FACE_SRC = "/assets/vhs-cassette-top-1000.webp";
+const FACE_SRC = asset("/assets/vhs-cassette-top-1000.webp");
 
 /**
  * A shelf of VHS tapes, one per channel, standing spine-out with hand-written

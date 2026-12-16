@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useTv } from '../context/TvContext'
 import '../styles/wall.css'
+import { asset } from '../lib/asset'
 
 type PinColor = 'red' | 'yellow' | 'blue'
 
@@ -41,7 +42,7 @@ const posters: Poster[] = [
       <div className="poster-content flex h-full flex-col p-[5px] sm:p-[7px]">
         <div className="flex flex-1 flex-col bg-[#121016] p-2 text-white sm:p-3">
           <img
-            src="/posters/best-of-2026.jpg"
+            src={asset("/posters/best-of-2026.jpg")}
             alt=""
             width={640}
             height={640}
