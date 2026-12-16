@@ -2,6 +2,20 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "tampamixtape.tv" }],
+      "destination": "https://www.tampamixtape.com/tv/",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.tampamixtape.tv" }],
+      "destination": "https://www.tampamixtape.com/tv/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/tv", "destination": "/tv/index.html" },
     { "source": "/tv/(.*)", "destination": "/tv/index.html" },
