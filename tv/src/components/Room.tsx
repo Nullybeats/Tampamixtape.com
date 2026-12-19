@@ -48,13 +48,14 @@ function PalmShadow() {
 }
 
 /**
- * A Gulf Coast hotel room, late 90s: painted stucco in seafoam and sand,
+ * A Gulf Coast hotel room, late 90s: striped vinyl wallpaper over plaster,
+ * a wave-scroll border on a painted chair rail, beadboard below, in seafoam and sand,
  * afternoon light coming through the blinds with palm shadows moving in it,
  * a bedside lamp for the evening. The light follows the sun over Tampa
  * (see lib/daylight.ts); with the lights off it is the TV, the neon and the
- * night outside. Everything is CSS: no photos to load.
+ * night outside. One photo: a grey plaster detail tile (tex-hotel-plaster.jpg); the rest is CSS.
  *
- * Layer stack inside the isolated room: 0 wall (fixed: plaster, window
+ * Layer stack inside the isolated room: 0 wall (fixed: paper, wainscot, rail, plaster, window
  * light, palm shadow, lamp, colour grade), 2 depth band below the first
  * screen, 4 vignette (fixed), 10 content, 20 grain (fixed, normal blend: it
  * sits above the YouTube iframe).
@@ -65,12 +66,17 @@ export function Room({ children }: { children: ReactNode }) {
   return (
     <div className="room relative isolate min-h-screen overflow-x-clip" data-lights={lights} data-scene={scene}>
       <div aria-hidden className="hotel-wall">
+        <div className="hotel-paper" />
+        <div className="hotel-wainscot" />
+        <div className="hotel-rail" />
         <div className="hotel-plaster" />
+        <div className="hotel-contact" />
         <div className="hotel-sun">
           <PalmShadow />
         </div>
         <div className="hotel-lamp" />
         <div className="hotel-grade" />
+        <div className="hotel-glow" />
       </div>
       <div aria-hidden className="room-depth pointer-events-none absolute inset-x-0 bottom-0 top-[100vh]" />
       <div aria-hidden className="room-vignette" />

@@ -42,7 +42,11 @@ All from ambientCG (https://ambientcg.com), created by Lennart Demes, released u
 
 ## Hotel room
 
-The room (plaster, window light, palm shadows, lamp) is drawn in CSS and SVG; it uses no photographs. The studio backdrop photos used before 2026-12-19 were removed.
+The room (striped wallpaper, wave-scroll border, chair rail, beadboard, window light, palm shadows, lamp, screen glow) is drawn in CSS and SVG. The studio backdrop photos used before 2026-12-19 were removed.
+
+| File | Source | Author | License | Notes |
+|---|---|---|---|---|
+| `assets/tex-hotel-plaster.jpg` | [White Plaster 02](https://polyhaven.com/a/white_plaster_02), Poly Haven | Poly Haven | CC0 | Diffuse map, greyscale, low frequencies removed, 512px; used as an overlay for surface detail |
 
 ## Television set
 

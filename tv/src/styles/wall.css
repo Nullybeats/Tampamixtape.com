@@ -10,8 +10,12 @@
    * Blend modes only on layers inside .hotel-wall (z 0), behind the content
    * and so behind the YouTube iframe. Each time of day sets a few variables. */
   .room {
-    --wall-a: #9bcfc8;          /* seafoam paint, lit */
-    --wall-b: #6fb3ac;          /* seafoam paint, toward the floor */
+    --wall-a: #a9c9bc;          /* seafoam vinyl, lit */
+    --wall-b: #87aa9e;          /* seafoam vinyl, toward the floor */
+    --rail-y: 64%;              /* top of the chair rail */
+    --trim: #ece3cf;            /* painted trim and beadboard */
+    --set-y: 40%;               /* height of the screen's centre on the wall */
+    --glow: 0;                  /* screen light spilling onto the wall */
     --bounce: rgba(246, 232, 205, 0.75); /* sand-coloured ceiling bounce */
     --sun: rgba(255, 246, 224, 0.62);
     --sun-x: 6%;
@@ -23,11 +27,11 @@
     --lamp: 0;
     --grade: transparent;
     --grade-mode: multiply;
-    background: #6fb3ac;
+    background: #87aa9e;
   }
   .room[data-scene='morning'] {
-    --wall-a: #b5d8cf;
-    --wall-b: #86c0b6;
+    --wall-a: #bdd5c9;
+    --wall-b: #93b6aa;
     --bounce: rgba(255, 228, 214, 0.8);
     --sun: rgba(255, 226, 200, 0.5);
     --sun-x: 2%;
@@ -49,6 +53,7 @@
     --sun-skew: -32deg;
     --palm: rgba(92, 40, 40, 0.42);
     --lamp: 0.35;
+    --glow: 0.15;
     --grade: rgba(217, 137, 133, 0.38);
   }
   .room[data-scene='evening'] {
@@ -58,6 +63,7 @@
     --sun: transparent;
     --palm: transparent;
     --lamp: 0.95;
+    --glow: 0.55;
     --grade: rgba(40, 75, 91, 0.55);
     background: #2d4d58;
   }
@@ -68,11 +74,12 @@
     --sun: transparent;
     --palm: transparent;
     --lamp: 0.6;
+    --glow: 0.85;
     --grade: rgba(32, 44, 53, 0.7);
     background: #151f27;
   }
   /* Lights off: the lamp is out and only the neon, the set and the street outside light the room. */
-  .room[data-lights='false'] { --lamp: 0; --grade: rgba(14, 20, 32, 0.78); }
+  .room[data-lights='false'] { --lamp: 0; --glow: 1; --grade: rgba(14, 20, 32, 0.78); }
 
   .hotel-wall {
     position: fixed;
@@ -92,12 +99,75 @@
     .hotel-wall { height: 100vh; }
   }
   .hotel-wall > div { position: absolute; inset: 0; transition: opacity 2s ease, background 2s ease; }
-  /* Stucco: lit noise, multiplied into the paint */
+  /* Striped vinyl wallpaper: a satin band, a matte field and two pinstripes, tone on tone */
+  .hotel-paper {
+    bottom: calc(100% - var(--rail-y)) !important;
+    background:
+      repeating-linear-gradient(90deg,
+        rgba(255, 255, 255, 0.1) 0 38px,
+        rgba(255, 255, 255, 0.02) 38px 44px,
+        rgba(255, 255, 255, 0.16) 44px 46px,
+        transparent 46px 52px,
+        rgba(40, 60, 55, 0.07) 52px 53px,
+        transparent 53px 88px);
+  }
+  /* Painted beadboard below the rail */
+  .hotel-wainscot {
+    top: var(--rail-y) !important;
+    background:
+      linear-gradient(180deg, rgba(40, 30, 20, 0.28), transparent 26px),
+      repeating-linear-gradient(90deg,
+        rgba(255, 255, 255, 0.5) 0 1px,
+        transparent 1px 15px,
+        rgba(60, 45, 30, 0.2) 15px 17px,
+        transparent 17px 18px),
+      linear-gradient(180deg, var(--trim), color-mix(in srgb, var(--trim) 82%, #6b5a45));
+  }
+  /* Wallpaper border with a wave scroll, sitting on a painted chair rail */
+  .hotel-wall > .hotel-rail {
+    inset: auto 0 auto 0;
+    top: calc(var(--rail-y) - 38px);
+    height: 52px;
+    background:
+      /* rail: rounded cap, highlight, shadow line */
+      linear-gradient(180deg,
+        transparent 0 38px,
+        #b9ab90 38px 39px,
+        #fbf6ea 39px 41px,
+        var(--trim) 41px 46px,
+        #c7b89c 46px 50px,
+        #8d7d63 50px 51px,
+        rgba(40, 30, 20, 0.35) 51px 52px) 0 0 / 100% 100% no-repeat,
+      /* coral pinstripes edging the border */
+      linear-gradient(180deg,
+        transparent 0 3px,
+        #c97f73 3px 5px,
+        transparent 5px 33px,
+        #c97f73 33px 35px,
+        transparent 35px) 0 0 / 100% 100% no-repeat,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='38'><path d='M0 27 C14 27 15 12 25 11 C33 10 37 17 32 21 C28 24 23 20 26 17 C28 15 30 17 29 18 M25 11 C34 10 44 27 56 27' fill='none' stroke='%234f8f86' stroke-width='2.6' stroke-linecap='round'/><path d='M0 27 C14 27 15 12 25 11 C36 10 44 27 56 27 L56 33 L0 33 Z' fill='%234f8f86' opacity='0.22'/></svg>") 0 0 / 56px 38px repeat-x,
+      linear-gradient(180deg, #efe4cc 0 38px, transparent 38px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  /* Real plaster detail (CC0 photo, flattened to mid grey): overlay adds texture without shifting the colour */
   .hotel-plaster {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' seed='7'/><feDiffuseLighting lighting-color='white' surfaceScale='2.2'><feDistantLight azimuth='235' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
-    background-size: 260px 260px;
+    background-image: url('/assets/tex-hotel-plaster.jpg');
+    background-size: 420px 420px;
+    mix-blend-mode: overlay;
+    opacity: 0.36;
+  }
+  /* The set darkens the wall behind it by day... */
+  .hotel-contact {
+    background: radial-gradient(ellipse min(44vw, 640px) 52vh at 50% var(--set-y), rgba(30, 40, 38, 0.32), transparent 72%);
     mix-blend-mode: multiply;
-    opacity: 0.32;
+    opacity: calc(1 - var(--glow));
+  }
+  /* ...and after dark its screen throws a blue spill onto it */
+  .hotel-glow {
+    background:
+      radial-gradient(ellipse min(62vw, 900px) 70vh at 50% var(--set-y), rgba(120, 170, 230, 0.32), rgba(80, 120, 190, 0.1) 50%, transparent 75%);
+    mix-blend-mode: screen;
+    opacity: var(--glow);
   }
   /* Sun through the blinds, with palm shadows moving in it */
   .hotel-wall > .hotel-sun {
@@ -147,7 +217,7 @@
     .hotel-palm { animation: none; }
   }
   @media (max-width: 767px) {
-    .room { --sun-w: 90vw; --sun-h: 60vh; }
+    .room { --sun-w: 90vw; --sun-h: 60vh; --rail-y: 72%; --set-y: 28%; }
   }
 
   /* Below the first screen the room falls into the shade of the dresser */
