@@ -2,16 +2,18 @@
 
 @layer utilities {
   .vhs-shelf {
-    --tape-w: 24px;
-    --tape-h: 156px;
-    --tape-side: 4px;
-    --spine-font: 11px;
+    /* Phones: wide enough to hit with a thumb (44px), readable spines; the shelf scrolls sideways */
+    --tape-w: 44px;
+    --tape-h: 170px;
+    --tape-side: 5px;
+    --spine-font: 14px;
     --face-w: 190px;
   }
   @media (min-width: 640px) {
     .vhs-shelf {
-      --tape-w: 28px;
-      --tape-h: 178px;
+      --tape-w: 30px;
+      --tape-h: 180px;
+      --tape-side: 4px;
       --spine-font: 12px;
       --face-w: 330px;
     }
@@ -417,5 +419,13 @@
     width: 96%;
     margin: 0 auto;
     background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(0, 0, 0, 0.65), transparent 70%);
+  }
+
+  .vhs-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 16px; }
+  .vhs-heading-title { font-family: var(--font-led); font-size: 1.25rem; letter-spacing: 0.18em; color: #6ff0e6; text-shadow: 0 0 6px rgba(111, 240, 230, 0.55), 1px 1px 0 #000; }
+  .vhs-heading-now { min-width: 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.82); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+  @media (max-width: 639px) {
+    .vhs-face-slot { display: none; }
+    .vhs-heading-now { display: none; }
   }
 }

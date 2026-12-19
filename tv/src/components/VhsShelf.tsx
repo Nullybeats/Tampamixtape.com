@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTv } from "../context/TvContext";
 import type { NowPlaying } from "../types";
@@ -23,12 +23,24 @@ export function VhsShelf({ nowByChannel, className = "" }: Props) {
   const reduced = useReducedMotion();
   const activeIdx = channels.findIndex((c) => c.number === activeNumber);
   const activeChannel = activeIdx >= 0 ? channels[activeIdx] : undefined;
+  const [hovered, setHovered] = useState<number | null>(null);
+  const shown = channels.find((c) => c.number === (hovered ?? activeNumber));
+  const shownNow = shown ? nowByChannel.get(shown.number) : undefined;
   const activeLook = activeChannel
     ? lookFor(activeChannel, activeIdx)
     : undefined;
 
   return (
     <div className={`vhs-shelf relative ${className}`}>
+      <div className="vhs-heading">
+        <h2 className="vhs-heading-title">PICK A CHANNEL</h2>
+        {shown && (
+          <p className="vhs-heading-now" aria-live="off">
+            CH {shown.number} {shown.name}
+            {shownNow ? ` · Now: ${shownNow.current.title}` : ""}
+          </p>
+        )}
+      </div>
       {/* The row of tapes standing on the plank */}
       <div className="no-scrollbar overflow-x-auto px-4 pt-4">
         <div className="mx-auto flex w-max items-end">
@@ -41,7 +53,11 @@ export function VhsShelf({ nowByChannel, className = "" }: Props) {
               <motion.button
                 key={c.number}
                 type="button"
-                onClick={() => tune(c.number)}
+                onClick={() => tune(c.number, "tape")}
+                onPointerEnter={() => setHovered(c.number)}
+                onPointerLeave={() => setHovered(null)}
+                onFocus={() => setHovered(c.number)}
+                onBlur={() => setHovered(null)}
                 aria-pressed={active}
                 aria-label={`Play channel ${c.number}, ${c.name}`}
                 title={np ? `Now: ${np.current.title}` : c.name}
@@ -50,7 +66,7 @@ export function VhsShelf({ nowByChannel, className = "" }: Props) {
                 whileHover={active ? undefined : { y: look.dy - 8, rotate: 0 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 380, damping: 24 }}
-                className="vhs-tape outline-none focus-visible:ring-2 focus-visible:ring-coral/60"
+                className="vhs-tape outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
                 style={{
                   zIndex: active ? 2 : 1,
                   boxShadow: active

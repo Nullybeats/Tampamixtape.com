@@ -40,6 +40,7 @@ export function chromelessPlayerVars(): YT.PlayerVars {
     fs: 0,
     iv_load_policy: 3,
     playsinline: 1,
+    cc_load_policy: 0,
     origin: window.location.origin,
   }
 }

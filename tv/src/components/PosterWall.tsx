@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { useTv } from '../context/TvContext'
+import { track } from '../lib/analytics'
 import '../styles/wall.css'
 import { asset } from '../lib/asset'
 
@@ -123,7 +124,11 @@ export function PosterWall({ className = '', variant = 'wall' }: { className?: s
   const { lights } = useTv()
   // On the side of the set only the two small pieces hang, stacked, so nothing crowds the screen.
   const shown = variant === 'side' ? posters.filter((p) => p.id !== 'best-of') : posters
-  const layout = variant === 'side' ? 'poster-wall--side flex-col items-end gap-5' : 'flex-wrap items-start justify-center gap-4 sm:flex-nowrap sm:gap-3'
+  // Phones: one swipeable row rather than a tall stack.
+  const layout =
+    variant === 'side'
+      ? 'poster-wall--side flex-col items-end gap-5'
+      : 'no-scrollbar max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:justify-start max-sm:px-4 max-sm:pb-4 max-sm:pt-3 flex-nowrap items-start justify-center gap-4 sm:gap-3'
   return (
     <div className={`poster-wall flex ${layout} ${lights ? 'poster-rim' : ''} ${className}`}>
       {shown.map((p, i) => (
@@ -133,7 +138,8 @@ export function PosterWall({ className = '', variant = 'wall' }: { className?: s
           target="_blank"
           rel="noreferrer"
           aria-label={`Open ${p.label} on tampamixtape.com`}
-          className="poster-link relative focus-visible:ring-2 focus-visible:ring-coral/60"
+          onClick={() => track('tv_flyer_clicked', { flyer: p.id })}
+          className="poster-link relative flex-none snap-center focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
           initial={{ rotate: p.rotate, y: 0 }}
           whileHover={{ rotate: p.rotate / 3, y: -4, scale: 1.04, zIndex: 10, transition: { type: 'spring', stiffness: 300, damping: 18 } }}
           whileTap={{ scale: 0.98 }}

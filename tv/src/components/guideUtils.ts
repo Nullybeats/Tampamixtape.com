@@ -1,4 +1,5 @@
 import type { Channel } from '../types'
+import { TAMPA_TZ } from '../lib/time'
 
 export const SLOT_MS = 10 * 60_000
 export const MINUTE_MS = 60_000
@@ -36,22 +37,17 @@ export function splitTitle(title: string): { artist: string; song: string } {
   return { artist: title.trim(), song: '' }
 }
 
-/** Start of the 10-minute slot containing `nowMs`, in local time. */
+/** Start of the 10-minute slot containing `nowMs`. Tampa's offset is whole hours, so UTC minutes line up. */
 export function slotFloor(nowMs: number): number {
-  const d = new Date(nowMs)
-  d.setSeconds(0, 0)
-  d.setMinutes(Math.floor(d.getMinutes() / 10) * 10)
-  return d.getTime()
+  return Math.floor(nowMs / SLOT_MS) * SLOT_MS
 }
 
-/** "2:10 AM" style slot label in local time. */
+/** "2:10 AM" style slot label in Tampa time. */
 export function formatSlot(ms: number): string {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).toUpperCase()
+  return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TAMPA_TZ }).toUpperCase()
 }
 
 /** "(2:13)" style parenthesised start time; no AM/PM, as on the original. */
 export function formatStartShort(ms: number): string {
-  const d = new Date(ms)
-  const h = d.getHours() % 12 || 12
-  return `${h}:${String(d.getMinutes()).padStart(2, '0')}`
+  return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TAMPA_TZ }).replace(/\s?[AP]M$/i, '')
 }

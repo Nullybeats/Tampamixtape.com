@@ -1,13 +1,14 @@
 import { forwardRef } from 'react'
-import { PowerButton } from './PowerButton'
+import { MobileControlBar } from './MobileControlBar'
 import { PremiereSlate } from './PremiereSlate'
 import { SetControls } from './SetControls'
-import { VolumeKnob } from './VolumeKnob'
 import { YoutubeScreen } from './YoutubeScreen'
 import { useTv } from '../context/TvContext'
 import { useCompactGuide } from '../hooks/useCompactGuide'
 import '../styles/tv.css'
 import { asset } from '../lib/asset'
+import type { NowPlaying } from '../types'
+import { splitTitle } from './guideUtils'
 
 /**
  * Geometry of the rendered monitor plate (public/assets/tv-pvm-*.webp), as
@@ -31,10 +32,14 @@ const PLATE = {
  * its transparent screen hole; the monitor's own push buttons, arrow pad,
  * VOLUME knob and power key are live hit areas over the painted ones.
  */
-export const TvHardware = forwardRef<HTMLDivElement, { className?: string }>(function TvHardware({ className = '' }, ref) {
+export const TvHardware = forwardRef<HTMLDivElement, { className?: string; nowPlaying?: NowPlaying }>(function TvHardware(
+  { className = '', nowPlaying },
+  ref,
+) {
   const tv = useTv()
-  const { channel, channels, activeNumber } = tv
+  const { channel } = tv
   const compact = useCompactGuide()
+  const { artist, song } = splitTitle(nowPlaying?.current.title ?? '')
 
   return (
     <div ref={ref} className={`tv-set relative mx-auto scroll-mt-6 ${className}`} id="tv">
@@ -45,6 +50,7 @@ export const TvHardware = forwardRef<HTMLDivElement, { className?: string }>(fun
       <div className="tv-plate relative z-[1]" style={{ aspectRatio: PLATE.aspect }}>
         {/* Black backing + live picture, behind the plate's transparent hole */}
         <div
+          ref={tv.fullscreenRef}
           className="tv-hole absolute"
           style={{ left: `${PLATE.screen.left}%`, top: `${PLATE.screen.top}%`, width: `${PLATE.screen.width}%`, height: `${PLATE.screen.height}%` }}
           data-on={tv.powered}
@@ -52,12 +58,19 @@ export const TvHardware = forwardRef<HTMLDivElement, { className?: string }>(fun
           <YoutubeScreen
             mountRef={tv.player.mountRef}
             powered={tv.powered}
+            paused={tv.paused}
             burst={tv.burst}
-            showUnmutePrompt={!tv.interacted && tv.player.ready && tv.muted}
+            status={tv.player.status}
+            showTuneIn={tv.player.status === 'blocked' || (!tv.interacted && tv.player.ready && tv.muted)}
+            wantsSound={tv.player.wantsSound}
+            cleanPicture={tv.cleanPicture}
+            nowPlaying={nowPlaying}
             channelNumber={channel?.number}
             channelName={channel?.name}
             showChannelBadge={tv.badge}
             onInteract={tv.unmuteFromGesture}
+            onResume={tv.togglePause}
+            onChannelUp={() => tv.step(1, 'set')}
           />
           <PremiereSlate />
         </div>
@@ -85,29 +98,13 @@ export const TvHardware = forwardRef<HTMLDivElement, { className?: string }>(fun
         {!compact && <SetControls />}
       </div>
 
-      {/* On phones the painted controls are too small to touch: a panel under the set instead */}
-      {compact && (
-        <div className="tv-controls-mobile relative z-[1] mx-auto mt-3 w-[min(94%,380px)] rounded-[8px] px-3 py-3">
-          <div className="grid grid-cols-4 gap-1.5">
-            {channels.slice(0, 8).map((c) => (
-              <button
-                key={c.number}
-                type="button"
-                onClick={() => tv.tune(c.number)}
-                aria-pressed={c.number === activeNumber}
-                aria-label={`Channel ${c.number}: ${c.name}`}
-                className="preset-key font-led text-sm leading-none tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-coral/70"
-              >
-                {c.number}
-              </button>
-            ))}
-          </div>
-          <div className="mt-3 flex items-center justify-around">
-            <VolumeKnob volume={tv.volume} muted={tv.muted} onVolume={tv.setVolume} onToggleMute={tv.toggleMute} size={40} />
-            <PowerButton on={tv.powered} onToggle={tv.togglePower} />
-          </div>
-        </div>
-      )}
+      {/* On phones the painted controls are too small to touch: one control bar under the set instead */}
+      {compact && <MobileControlBar />}
+
+      {/* Screen readers hear what is on after every change */}
+      <p className="sr-only" aria-live="polite">
+        {channel ? `Channel ${channel.number}, ${channel.name}${artist ? `: ${artist}${song ? `, ${song}` : ''}` : ''}` : ''}
+      </p>
 
       {/* The desk the set stands on */}
       <div aria-hidden className="tv-desk">

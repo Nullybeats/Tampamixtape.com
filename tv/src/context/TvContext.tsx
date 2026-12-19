@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useYoutubePlayer, type PlayerControls } from '../hooks/useYoutubePlayer'
+import { track, type TuneVia } from '../lib/analytics'
 import * as sfx from '../lib/sfx'
 import type { Channel, Premiere } from '../types'
 
@@ -10,11 +11,14 @@ export interface TvState {
   channel: Channel | undefined
   activeNumber: number | undefined
   /** Tune to a channel number (plays the dial click + static). */
-  tune: (number: number) => void
+  tune: (number: number, via?: TuneVia) => void
   /** Step up/down through the lineup. */
-  step: (delta: number) => void
+  step: (delta: number, via?: TuneVia) => void
   powered: boolean
   togglePower: () => void
+  /** Picture paused by the viewer; resuming jumps back to the live point. */
+  paused: boolean
+  togglePause: () => void
   volume: number
   setVolume: (v: number) => void
   muted: boolean
@@ -33,6 +37,18 @@ export interface TvState {
   /** Room lamp/neon on. */
   lights: boolean
   toggleLights: () => void
+  /** Bigger set, room dressing hidden. */
+  theater: boolean
+  toggleTheater: () => void
+  /** Scanlines and vignette off. */
+  cleanPicture: boolean
+  toggleCleanPicture: () => void
+  /** Element fullscreen is available in this browser. */
+  canFullscreen: boolean
+  fullscreen: boolean
+  toggleFullscreen: () => void
+  /** Register the element that goes fullscreen (the picture). */
+  fullscreenRef: React.RefObject<HTMLDivElement | null>
   player: PlayerControls
 }
 
@@ -47,17 +63,50 @@ interface ProviderProps {
   children: ReactNode
 }
 
+function readFlag(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+
+function writeFlag(key: string, on: boolean) {
+  try {
+    window.localStorage.setItem(key, on ? '1' : '0')
+  } catch {
+    /* ignore */
+  }
+}
+
 export function TvProvider({ channels, activeNumber, onTune, locked = false, premiere = null, children }: ProviderProps) {
   const channel = channels.find((c) => c.number === activeNumber)
   const [powered, setPowered] = useState(true)
+  const [paused, setPaused] = useState(false)
   const [burst, setBurst] = useState(false)
   const [badge, setBadge] = useState(true)
   const [interacted, setInteracted] = useState(false)
   const [lights, setLights] = useState(true)
+  const [theater, setTheater] = useState(() => readFlag('tmtv:theater'))
+  const [cleanPicture, setCleanPicture] = useState(() => readFlag('tmtv:clean'))
+  const [fullscreen, setFullscreen] = useState(false)
+  const fullscreenRef = useRef<HTMLDivElement | null>(null)
+  const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
   const burstTimer = useRef<number | null>(null)
   const badgeTimer = useRef<number | null>(null)
+  const startedRef = useRef(false)
 
-  const player = useYoutubePlayer({ channel, powered })
+  const player = useYoutubePlayer({
+    channel,
+    powered,
+    paused,
+    onError: (code, youtubeId) => track('tv_playback_error', { code, youtubeId, channel: channel?.number }),
+    onPlaying: () => {
+      if (startedRef.current) return
+      startedRef.current = true
+      track('tv_playback_started', { channel: channel?.number })
+    },
+  })
 
   const flashStatic = useCallback(() => {
     setBurst(true)
@@ -81,14 +130,15 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
 
   const unmuteFromGesture = useCallback(() => {
     sfx.unlock()
+    player.unmuteFromGesture()
     if (!interacted) {
       setInteracted(true)
-      player.unmuteFromGesture()
+      track('tv_sound_enabled', { channel: activeNumber })
     }
-  }, [interacted, player])
+  }, [interacted, player, activeNumber])
 
   const tune = useCallback(
-    (number: number) => {
+    (number: number, via: TuneVia = 'set') => {
       if (number === activeNumber || !channels.some((c) => c.number === number)) return
       sfx.unlock()
       if (locked) {
@@ -101,17 +151,19 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
       if (powered) sfx.staticBurst(STATIC_MS)
       flashStatic()
       showBadge()
+      setPaused(false)
       onTune(number)
+      track('tv_channel_changed', { from: activeNumber, to: number, via })
     },
     [activeNumber, channels, powered, locked, flashStatic, showBadge, onTune],
   )
 
   const step = useCallback(
-    (delta: number) => {
+    (delta: number, via: TuneVia = 'set') => {
       if (channels.length === 0) return
       const idx = Math.max(0, channels.findIndex((c) => c.number === activeNumber))
       const next = channels[(idx + delta + channels.length) % channels.length]
-      tune(next.number)
+      tune(next.number, via)
     },
     [channels, activeNumber, tune],
   )
@@ -132,8 +184,14 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
     sfx.softClick()
     sfx.powerSound(!powered)
     setPowered((p) => !p)
+    setPaused(false)
     if (!powered) showBadge()
   }, [powered, showBadge])
+
+  const togglePause = useCallback(() => {
+    sfx.softClick()
+    setPaused((p) => !p)
+  }, [])
 
   const toggleMute = useCallback(() => {
     sfx.softClick()
@@ -154,29 +212,71 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
     setLights((l) => !l)
   }, [])
 
-  // Keyboard: ↑/↓ or digits change channel, ←/→ volume, m mute, p power, l lights.
+  const toggleTheater = useCallback(() => {
+    setTheater((t) => {
+      writeFlag('tmtv:theater', !t)
+      if (!t) track('tv_theater', { on: true })
+      return !t
+    })
+  }, [])
+
+  const toggleCleanPicture = useCallback(() => {
+    setCleanPicture((c) => {
+      writeFlag('tmtv:clean', !c)
+      return !c
+    })
+  }, [])
+
+  const toggleFullscreen = useCallback(() => {
+    const el = fullscreenRef.current
+    if (!el || !document.fullscreenEnabled) return
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else {
+      void el.requestFullscreen().catch(() => {})
+      track('tv_fullscreen', { channel: activeNumber })
+    }
+  }, [activeNumber])
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  // Keyboard: ↑/↓ or digits change channel, ←/→ volume, space pause, m mute,
+  // p power, l lights, f fullscreen, g guide, t theater.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const target = e.target as HTMLElement | null
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return
+      // Space and Enter keep activating whatever button or link has focus.
+      const onControl = target && target.closest('button, a, [role="slider"], [role="button"]')
       switch (e.key) {
         case 'ArrowUp':
         case 'PageUp':
           e.preventDefault()
-          step(1)
+          step(1, 'key')
           break
         case 'ArrowDown':
         case 'PageDown':
           e.preventDefault()
-          step(-1)
+          step(-1, 'key')
           break
         case 'ArrowRight':
+          if (onControl) return
           e.preventDefault()
           setVolume(player.volume + 5)
           break
         case 'ArrowLeft':
+          if (onControl) return
           e.preventDefault()
           setVolume(player.volume - 5)
+          break
+        case ' ':
+          if (onControl) return
+          e.preventDefault()
+          togglePause()
           break
         case 'm':
         case 'M':
@@ -190,13 +290,26 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
         case 'L':
           toggleLights()
           break
+        case 'f':
+        case 'F':
+          toggleFullscreen()
+          break
+        case 't':
+        case 'T':
+          toggleTheater()
+          break
+        case 'g':
+        case 'G':
+          document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          track('tv_guide_opened', { via: 'key' })
+          break
         default:
-          if (/^[0-9]$/.test(e.key)) tune(Number(e.key))
+          if (/^[0-9]$/.test(e.key)) tune(Number(e.key), 'key')
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [step, setVolume, toggleMute, togglePower, toggleLights, tune, player.volume])
+  }, [step, setVolume, toggleMute, togglePower, togglePause, toggleLights, toggleFullscreen, toggleTheater, tune, player.volume])
 
   const value = useMemo<TvState>(
     () => ({
@@ -207,6 +320,8 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
       step,
       powered,
       togglePower,
+      paused,
+      togglePause,
       volume: player.volume,
       setVolume,
       muted: player.muted,
@@ -219,9 +334,17 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
       premiere,
       lights,
       toggleLights,
+      theater,
+      toggleTheater,
+      cleanPicture,
+      toggleCleanPicture,
+      canFullscreen,
+      fullscreen,
+      toggleFullscreen,
+      fullscreenRef,
       player,
     }),
-    [channels, channel, activeNumber, tune, step, powered, togglePower, player, setVolume, toggleMute, interacted, unmuteFromGesture, burst, badge, locked, premiere, lights, toggleLights],
+    [channels, channel, activeNumber, tune, step, powered, togglePower, paused, togglePause, player, setVolume, toggleMute, interacted, unmuteFromGesture, burst, badge, locked, premiere, lights, toggleLights, theater, toggleTheater, cleanPicture, toggleCleanPicture, canFullscreen, fullscreen, toggleFullscreen],
   )
 
   return <TvContext.Provider value={value}>{children}</TvContext.Provider>

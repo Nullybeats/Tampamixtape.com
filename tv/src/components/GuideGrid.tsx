@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { scheduleWindow } from '../lib/schedule'
-import { formatClock } from '../lib/time'
+import { scheduleWindow, type Airing } from '../lib/schedule'
+import { formatAirTime, formatClock, formatRemaining } from '../lib/time'
 import type { Channel } from '../types'
 import { MINUTE_MS, SLOT_MS, formatSlot, formatStartShort, shortName, slotFloor, splitTitle } from './guideUtils'
 
@@ -38,11 +38,22 @@ export function GuideGrid({ channels, activeNumber, now, compact, onTune }: Prop
   // ---- auto-scroll ----
   const n = channels.length
   const canScroll = n > visibleRows
-  const [rawOffset, setOffset] = useState(0)
+  // Start the loop on the tuned channel so it is on top when the guide opens.
+  const activeIdx = Math.max(0, channels.findIndex((c) => c.number === activeNumber))
+  const [rawOffset, setOffset] = useState(activeIdx)
+  const [info, setInfo] = useState<{ channel: Channel; airing: Airing } | null>(null)
   const [snap, setSnap] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [manualPaused, setManualPaused] = useState(false)
+  const lastActive = useRef(activeNumber)
+  useEffect(() => {
+    if (lastActive.current === activeNumber) return
+    lastActive.current = activeNumber
+    setSnap(true)
+    setOffset(activeIdx)
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => setSnap(false)))
+  }, [activeNumber, activeIdx])
   const expanded = reduced || manualPaused || focused || !canScroll
   const offset = expanded ? 0 : rawOffset
   const running = !expanded && !hovered
@@ -86,24 +97,32 @@ export function GuideGrid({ channels, activeNumber, now, compact, onTune }: Prop
   const headerSlots = Array.from({ length: slots }, (_, i) => winStart + i * SLOT_MS)
   const paused = !running
 
+  const describe = (a: Airing) => `${a.video.title} · ${formatAirTime(new Date(a.startMs))} · ${formatRemaining(a.video.durationSeconds)}`
+
   const renderRow = (row: (typeof rows)[number], i: number, ghost: boolean) => {
     const { channel, airings } = row
     const fill = FILLS[i % FILLS.length]
     const active = channel.number === activeNumber
+    const tab = ghost ? -1 : 0
     return (
-      <button
+      <div
         key={`${ghost ? 'g' : 'r'}-${channel.number}`}
-        type="button"
         className={`guide-row guide-fill-${fill}${active ? ' is-active' : ''}`}
-        onClick={() => onTune(channel.number)}
-        aria-label={`Tune to channel ${channel.number}, ${channel.name}`}
         aria-hidden={ghost || undefined}
-        tabIndex={ghost ? -1 : 0}
+        role="group"
+        aria-label={`Channel ${channel.number}, ${channel.name}${active ? ', now watching' : ''}`}
       >
-        <span className="guide-cell guide-chan">
+        <button
+          type="button"
+          className="guide-cell guide-chan"
+          onClick={() => onTune(channel.number)}
+          aria-label={`Tune to channel ${channel.number}, ${channel.name}`}
+          tabIndex={tab}
+        >
+          {active && <span className="guide-on-tag">ON</span>}
           <span className="guide-chan-num">{channel.number}</span>
           <span className="guide-chan-name">{shortName(channel)}</span>
-        </span>
+        </button>
         <span className="guide-programs" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {airings.length === 0 && (
             <span className="guide-cell guide-prog" style={{ gridColumn: `1 / ${cols + 1}` }}>
@@ -117,37 +136,51 @@ export function GuideGrid({ channels, activeNumber, now, compact, onTune }: Prop
             const before = a.startMs < winStart
             const after = a.endMs > winEnd
             const span = endCol - startCol
-            // Narrow-cell rules: <=2 min is a text-less pill, <=4 min shows only the
-            // quoted song, wider cells get the full "Artist — Song" title.
+            // Narrow-cell rules: <=2 min is a text-less block (full title in the tooltip),
+            // <=4 min only the quoted song, wider cells the full "Artist — Song" title.
             const showText = span >= 3
             const showChevrons = span >= 2
             const midSlot = showText && !before && (a.startMs - winStart) % SLOT_MS !== 0
             const { song } = splitTitle(a.video.title)
             const narrow = span <= 4
             const label = narrow && song ? song : a.video.title
-            const onNow = active && a.startMs <= now && now < a.endMs
+            const airingNow = a.startMs <= now && now < a.endMs
+            const onNow = active && airingNow
+            const future = a.startMs > now
             return (
-              <span
+              <button
+                type="button"
                 key={`${a.index}-${a.startMs}`}
-                className={`guide-cell guide-prog${onNow ? ' is-now' : ''}${narrow ? ' is-narrow' : ''}${before && showChevrons ? ' has-prev' : ''}${after && showChevrons ? ' has-next' : ''}`}
+                className={`guide-cell guide-prog${onNow ? ' is-now' : ''}${future ? ' is-future' : ''}${narrow ? ' is-narrow' : ''}${before && showChevrons ? ' has-prev' : ''}${after && showChevrons ? ' has-next' : ''}`}
                 style={{ gridColumn: `${startCol + 1} / ${endCol + 1}` }}
-                title={a.video.title}
+                title={describe(a)}
+                tabIndex={tab}
+                aria-label={`${future ? 'Coming up' : 'On now'} on channel ${channel.number}: ${describe(a)}`}
+                onClick={() => {
+                  if (future) setInfo({ channel, airing: a })
+                  else {
+                    setInfo(null)
+                    onTune(channel.number)
+                  }
+                }}
               >
                 {before && showChevrons && <span className="guide-chev guide-chev-l" aria-hidden />}
-                {showText && (
+                {showText ? (
                   <span className="guide-prog-text">
                     {midSlot && <span className="guide-prog-time">({formatStartShort(a.startMs)}) </span>}
                     <span className="guide-quoted">"{label}"</span>
                   </span>
-                )}
+                ) : null}
                 {after && showChevrons && <span className="guide-chev guide-chev-r" aria-hidden />}
-              </span>
+              </button>
             )
           })}
         </span>
-      </button>
+      </div>
     )
   }
+
+  const nowFrac = Math.min(1, Math.max(0, (now - winStart) / (winEnd - winStart)))
 
   return (
     <div
@@ -197,6 +230,30 @@ export function GuideGrid({ channels, activeNumber, now, compact, onTune }: Prop
           {!expanded && rows.map((row, i) => renderRow(row, i, true))}
         </div>
       </div>
+
+      {/* NOW: where the broadcast is in the grid */}
+      <div aria-hidden className="guide-now-line" style={{ ['--now' as string]: nowFrac }}>
+        <span className="guide-now-tag">NOW</span>
+      </div>
+
+      {info && (
+        <div className="guide-info" role="status">
+          <p>
+            <span className="guide-info-when">
+              CH {info.channel.number} &middot; {formatAirTime(new Date(info.airing.startMs))}
+            </span>{' '}
+            &ldquo;{info.airing.video.title}&rdquo; &middot; {formatRemaining(info.airing.video.durationSeconds)}
+          </p>
+          <div className="guide-info-actions">
+            <button type="button" onClick={() => { onTune(info.channel.number); setInfo(null) }}>
+              Tune to CH {info.channel.number}
+            </button>
+            <button type="button" onClick={() => setInfo(null)} aria-label="Close">
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

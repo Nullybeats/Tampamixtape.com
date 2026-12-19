@@ -9,8 +9,39 @@ const CACHE_TTL_SECONDS = 300;
 const PREMIERE_CACHE_KEY = 'tv:premiere';
 const PREMIERE_TTL_SECONDS = 20;
 
+/** "Artist — Song (feat. X)" -> "artist" (lowercased, for matching against profiles). */
+function artistKey(title) {
+  const head = String(title || '').split(/\s+[—–-]\s+/)[0] || '';
+  return nameKey(head);
+}
+
+/** Case- and punctuation-insensitive name key: "Rico Dream$" and "rico dreams" both -> "ricodream". */
+function nameKey(name) {
+  return String(name || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/s$/, '');
+}
+
+/** Map of lowercased artist name -> profile slug for approved artists with a public page. */
+async function loadArtistSlugs() {
+  const artists = await prisma.user.findMany({
+    where: { status: 'APPROVED', role: 'ARTIST', profileSlug: { not: null } },
+    select: { artistName: true, name: true, profileSlug: true },
+  });
+  const map = new Map();
+  for (const a of artists) {
+    for (const n of [a.artistName, a.name]) {
+      const key = nameKey(n);
+      if (key && !map.has(key)) map.set(key, a.profileSlug);
+    }
+  }
+  return map;
+}
+
 /** Shape the lineup the way the TV app consumes it (and the shape of tv/src/data/channels.json). */
-function toLineup(channels) {
+function toLineup(channels, slugs = new Map()) {
   return {
     channels: channels
       .filter((c) => c.videos.length > 0)
@@ -18,13 +49,26 @@ function toLineup(channels) {
         number: c.number,
         name: c.name,
         description: c.description || '',
-        videos: c.videos.map((v) => ({
-          youtubeId: v.youtubeId,
-          title: v.title,
-          durationSeconds: v.durationSeconds,
-        })),
+        videos: c.videos.map((v) => {
+          const artistSlug = slugs.get(artistKey(v.title));
+          return {
+            youtubeId: v.youtubeId,
+            title: v.title,
+            durationSeconds: v.durationSeconds,
+            ...(artistSlug ? { artistSlug } : {}),
+          };
+        }),
       })),
   };
+}
+
+/** The bundled starter lineup, served until the admin has saved channels of their own. */
+function starterChannels() {
+  try {
+    return require('../data/tv-channels.json').channels || [];
+  } catch {
+    return [];
+  }
 }
 
 // GET /api/tv/channels - public lineup of active channels
@@ -42,7 +86,13 @@ router.get('/channels', async (req, res) => {
       include: { videos: { where: { isHidden: false }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] } },
     });
 
-    const lineup = toLineup(channels);
+    let slugs = new Map();
+    try {
+      slugs = await loadArtistSlugs();
+    } catch (err) {
+      console.error('TV artist slug lookup failed:', err.message);
+    }
+    const lineup = toLineup(channels.length > 0 ? channels : starterChannels(), slugs);
     cache.set(CACHE_KEY, lineup, CACHE_TTL_SECONDS);
     res.set('Cache-Control', `public, max-age=${CACHE_TTL_SECONDS}`);
     res.json(lineup);

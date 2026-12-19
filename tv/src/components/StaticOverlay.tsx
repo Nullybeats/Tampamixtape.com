@@ -13,7 +13,7 @@ export function StaticOverlay({ burst, scanlines = true }: Props) {
   return (
     <>
       {scanlines && (
-        <div aria-hidden className="scanlines pointer-events-none absolute inset-0 z-20 opacity-70" />
+        <div aria-hidden className="scanlines pointer-events-none absolute inset-0 z-20 opacity-50" />
       )}
       <div
         aria-hidden

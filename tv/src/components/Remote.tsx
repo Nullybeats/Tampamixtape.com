@@ -5,11 +5,13 @@ import '../styles/wall.css'
 
 type KeyTone = 'default' | 'power' | 'soft'
 
-function Key({ label, onClick, tone = 'default', aria, className = '' }: { label: string; onClick: () => void; tone?: KeyTone; aria?: string; className?: string }) {
+function Key({ label, onClick, tone = 'default', aria, className = '', pressed }: { label: string; onClick: () => void; tone?: KeyTone; aria?: string; className?: string; pressed?: boolean }) {
   return (
     <motion.button
       type="button"
       onClick={onClick}
+      title={aria ?? label}
+      aria-pressed={pressed}
       whileTap={{ scale: 0.94, y: 1 }}
       aria-label={aria ?? label}
       className={`rubber-key h-8 font-led text-base leading-none ${tone === 'power' ? 'rubber-key--power' : ''} ${tone === 'soft' ? 'rubber-key--soft' : ''} ${className}`}
@@ -55,9 +57,9 @@ export function Remote({ className = '' }: { className?: string }) {
         dragElastic={0.08}
         dragMomentum={false}
         whileDrag={{ scale: 1.03, rotate: 0, boxShadow: '0 30px 50px rgba(0,0,0,0.7)' }}
-        initial={{ rotate: -14 }}
-        animate={{ rotate: open ? 0 : -14 }}
-        className="remote-body pointer-events-auto absolute bottom-6 left-4 w-[100px] cursor-grab touch-none select-none rounded-[12px] px-2 pb-3 pt-1.5 active:cursor-grabbing sm:left-8 sm:w-[112px]"
+        initial={{ rotate: -6 }}
+        animate={{ rotate: open ? 0 : -6 }}
+        className="remote-body pointer-events-auto absolute bottom-6 left-4 w-[112px] cursor-grab touch-none select-none rounded-[12px] px-2 pb-3 pt-1.5 active:cursor-grabbing sm:left-8 sm:w-[128px]"
       >
         {/* Smoked IR window with the emitter LED behind it */}
         <div className="remote-ir relative mx-0.5 h-3 rounded-t-[8px] rounded-b-[3px]">
@@ -83,14 +85,29 @@ export function Remote({ className = '' }: { className?: string }) {
           <div className="col-span-2 remote-seam my-0.5" aria-hidden />
           <div>
             <Label>channel</Label>
-            <Key label="▲" aria="Channel up" onClick={() => tv.step(1)} className="w-full" />
+            <Key label="▲" aria="Channel up" onClick={() => tv.step(1, 'remote')} className="w-full" />
           </div>
           <div>
             <Label>volume</Label>
             <Key label="+" aria="Volume up" onClick={() => tv.setVolume(tv.volume + 10)} className="w-full" />
           </div>
-          <Key label="▼" aria="Channel down" onClick={() => tv.step(-1)} className="w-full" />
+          <Key label="▼" aria="Channel down" onClick={() => tv.step(-1, 'remote')} className="w-full" />
           <Key label="−" aria="Volume down" onClick={() => tv.setVolume(tv.volume - 10)} className="w-full" />
+          <div className="col-span-2 remote-seam my-0.5" aria-hidden />
+          <div>
+            <Label>pause</Label>
+            <Key label={tv.paused ? '▶' : '❚❚'} aria={tv.paused ? 'Resume live broadcast (Space)' : 'Pause (Space)'} onClick={tv.togglePause} tone="soft" className="w-full" pressed={tv.paused} />
+          </div>
+          <div>
+            <Label>{tv.canFullscreen ? 'full' : 'theater'}</Label>
+            <Key
+              label="⛶"
+              aria={tv.canFullscreen ? 'Fullscreen (F)' : 'Theater mode (T)'}
+              onClick={tv.canFullscreen ? tv.toggleFullscreen : tv.toggleTheater}
+              tone="soft"
+              className="w-full"
+            />
+          </div>
         </div>
 
         <div className="remote-well mt-2 flex gap-1 rounded-[5px] p-0.5">
@@ -115,7 +132,7 @@ export function Remote({ className = '' }: { className?: string }) {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="grid grid-cols-3 gap-1.5 overflow-hidden pt-2">
             {tv.channels.slice(0, 9).map((c) => (
-              <Key key={c.number} label={String(c.number)} aria={`Channel ${c.number}: ${c.name}`} onClick={() => tv.tune(c.number)} tone="soft" />
+              <Key key={c.number} label={String(c.number)} aria={`Channel ${c.number}: ${c.name}`} onClick={() => tv.tune(c.number, 'remote')} tone="soft" pressed={c.number === tv.activeNumber} />
             ))}
           </motion.div>
         )}

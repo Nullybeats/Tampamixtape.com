@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatAirTime, formatRemaining } from '../lib/time'
+import { TAMPA_TZ, formatAirTime, formatRemaining } from '../lib/time'
 import type { Channel, NowPlaying, Premiere } from '../types'
 import { splitTitle } from './guideUtils'
 
@@ -17,7 +17,7 @@ export function GuidePromo({ channel, nowPlaying, now, premiere = null }: Props)
   // Remounting the art block (keyed by video id) resets this without an effect.
   const [brokenId, setBrokenId] = useState<string | null>(null)
 
-  const weekday = new Date(now).toLocaleDateString(undefined, { weekday: 'long' })
+  const weekday = new Date(now).toLocaleDateString('en-US', { weekday: 'long', timeZone: TAMPA_TZ })
   const title = nowPlaying?.current.title ?? 'Off the air'
   const { artist, song } = splitTitle(title)
   const showThumb = id && brokenId !== id
@@ -40,7 +40,7 @@ export function GuidePromo({ channel, nowPlaying, now, premiere = null }: Props)
           <p className="guide-promo-line guide-promo-premiere">
             <span className="guide-tag guide-tag--hot">PREMIERE</span> {formatAirTime(new Date(upcoming.startsAtMs))}
             {new Date(upcoming.startsAtMs).toDateString() !== new Date(now).toDateString()
-              ? ` ${new Date(upcoming.startsAtMs).toLocaleDateString(undefined, { weekday: 'short' })}`
+              ? ` ${new Date(upcoming.startsAtMs).toLocaleDateString('en-US', { weekday: 'short', timeZone: TAMPA_TZ })}`
               : ''}{' '}
             · {upcoming.artistName ? `${upcoming.artistName} — ` : ''}"{upcoming.title}" · CH 1
           </p>
@@ -53,7 +53,6 @@ export function GuidePromo({ channel, nowPlaying, now, premiere = null }: Props)
             className="guide-promo-img"
             src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
             alt=""
-            loading="lazy"
             onError={() => setBrokenId(id)}
           />
         ) : (

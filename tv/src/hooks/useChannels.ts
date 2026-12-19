@@ -19,6 +19,7 @@ function sanitize(lineup: unknown): Channel[] {
           youtubeId: v.youtubeId,
           title: String(v.title ?? 'Untitled'),
           durationSeconds: Math.floor(Number(v.durationSeconds)),
+          ...(typeof v.artistSlug === 'string' && /^[a-z0-9_-]{1,64}$/i.test(v.artistSlug) ? { artistSlug: v.artistSlug } : {}),
         })),
     }))
     .filter((c) => c.videos.length > 0)

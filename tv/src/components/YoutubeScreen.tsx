@@ -1,15 +1,36 @@
+import type { PlayerStatus } from '../hooks/useYoutubePlayer'
+import type { NowPlaying } from '../types'
+import { LowerThird } from './LowerThird'
 import { StaticOverlay } from './StaticOverlay'
 import '../styles/tv.css'
 
 interface Props {
   mountRef: React.RefObject<HTMLDivElement | null>
   powered: boolean
+  paused: boolean
   burst: boolean
-  showUnmutePrompt: boolean
+  status: PlayerStatus
+  /** Show the TUNE IN prompt (muted and no tap yet, or the browser blocked autoplay). */
+  showTuneIn: boolean
+  wantsSound: boolean
+  cleanPicture: boolean
+  nowPlaying: NowPlaying | undefined
   channelNumber?: number
   channelName?: string
   showChannelBadge: boolean
   onInteract: () => void
+  onResume: () => void
+  onChannelUp: () => void
+}
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none" />
+      <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+    </svg>
+  )
 }
 
 /**
@@ -21,20 +42,28 @@ interface Props {
 export function YoutubeScreen({
   mountRef,
   powered,
+  paused,
   burst,
-  showUnmutePrompt,
+  status,
+  showTuneIn,
+  wantsSound,
+  cleanPicture,
+  nowPlaying,
   channelNumber,
   channelName,
   showChannelBadge,
   onInteract,
+  onResume,
+  onChannelUp,
 }: Props) {
+  const slate = powered && (status === 'error' || status === 'dead')
   return (
-    <div className="tube relative aspect-[4/3] w-full overflow-hidden" onClick={onInteract} role="presentation">
+    <div className="tube relative aspect-[4/3] w-full overflow-hidden" data-clean={cleanPicture} onClick={onInteract} role="presentation">
       {/* Video layer */}
       <div className="tube-picture absolute inset-[2px] z-0">
         <div className="crt-power absolute inset-0" data-on={powered}>
           {/* A 16:9 picture sized to cover the 4:3 tube (slight overscan, like a real CRT). */}
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[118%] w-[157%] -translate-x-1/2 -translate-y-1/2">
+          <div className="tube-frame pointer-events-none absolute left-1/2 top-1/2 h-[118%] w-[157%] -translate-x-1/2 -translate-y-1/2">
             <div ref={mountRef} className="h-full w-full [&_iframe]:h-full [&_iframe]:w-full" />
           </div>
         </div>
@@ -47,18 +76,45 @@ export function YoutubeScreen({
         </div>
       )}
 
+      {/* Station slate: covers a failed video while we move on */}
+      {slate && (
+        <div className="station-slate absolute inset-0 z-[12] flex flex-col items-center justify-center gap-2 text-center" aria-live="polite">
+          <p className="station-slate-mark font-display">Tampa Mixtape TV</p>
+          {status === 'error' ? (
+            <p className="station-slate-msg font-led">WE&rsquo;LL BE RIGHT BACK</p>
+          ) : (
+            <>
+              <p className="station-slate-msg font-led">THIS CHANNEL IS OFF THE AIR</p>
+              <button
+                type="button"
+                className="station-slate-btn font-led"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onChannelUp()
+                }}
+              >
+                Try the next channel &#9650;
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Picture vignette: the shadow mask darkens toward the corners */}
       <div aria-hidden className="tube-vignette pointer-events-none absolute inset-[2px] z-[15]" />
 
-      <StaticOverlay burst={burst && powered} scanlines={powered} />
+      <StaticOverlay burst={burst && powered} scanlines={powered && !cleanPicture} />
 
       {/* Curved glass: key-light bulge top-left, faint secondary reflection bottom-right */}
       <div aria-hidden className="tube-glass pointer-events-none absolute inset-0 z-[35]" />
       <div aria-hidden className="tube-edge pointer-events-none absolute inset-0 z-[36]" />
 
+      {/* Artist and song, music-TV style, at the start and end of each video */}
+      {powered && !slate && !(showTuneIn && !paused) && <LowerThird nowPlaying={nowPlaying} forceShow={showChannelBadge} channelNumber={channelNumber} channelName={channelName} />}
+
       {/* Channel badge, like an old on-screen display */}
       <div
-        aria-live="polite"
+        aria-hidden
         className={`pointer-events-none absolute right-[6%] top-[6%] z-40 transition-opacity duration-500 ${
           showChannelBadge && powered ? 'opacity-100' : 'opacity-0'
         }`}
@@ -73,15 +129,37 @@ export function YoutubeScreen({
         )}
       </div>
 
-      {/* Autoplay policy: we start muted; invite a gesture to unmute. */}
-      {showUnmutePrompt && powered && (
+      {/* Paused: the broadcast keeps going without you */}
+      {powered && paused && (
         <button
           type="button"
-          onClick={onInteract}
-          className="absolute inset-x-0 bottom-[7%] z-40 mx-auto flex w-max max-w-[88%] items-center gap-2 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-xs text-white/90 backdrop-blur-sm transition hover:bg-black/75 sm:text-sm"
+          onClick={(e) => {
+            e.stopPropagation()
+            onResume()
+          }}
+          className="tune-in absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
         >
-          <span aria-hidden className="inline-block h-2 w-2 animate-pulse rounded-full bg-coral" />
-          Sound is off. Click anywhere on the TV to turn it on.
+          <span className="tune-in-title font-led">&#9654; PAUSED</span>
+          <span className="tune-in-sub">Tap to rejoin the live broadcast</span>
+        </button>
+      )}
+
+      {/* Autoplay policy: we start muted (or the browser holds playback); one tap fixes both. */}
+      {showTuneIn && powered && !paused && !slate && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onInteract()
+          }}
+          className={`tune-in absolute left-1/2 z-40 -translate-x-1/2 ${status === 'blocked' ? 'top-1/2 -translate-y-1/2' : 'bottom-[8%]'}`}
+        >
+          <span className="tune-in-title font-led">
+            <SpeakerIcon /> TUNE IN
+          </span>
+          <span className="tune-in-sub">
+            {status === 'blocked' ? 'Tap to start the broadcast' : wantsSound ? 'Tap to turn the sound back on' : 'Tap for sound'}
+          </span>
         </button>
       )}
     </div>

@@ -93,3 +93,18 @@ describe('epochMs', () => {
     expect(computeNowPlaying(ch, 500_000)?.startSeconds).toBe(0)
   })
 })
+
+describe('earlier on this channel', () => {
+  it('lists the airings that finished before now, newest first', () => {
+    const ch = { number: 9, name: 'T', description: '', videos: [
+      { youtubeId: 'a', title: 'A — 1', durationSeconds: 60 },
+      { youtubeId: 'b', title: 'B — 2', durationSeconds: 120 },
+    ] }
+    const now = 10 * 60_000 // 600s into a 180s loop: 3 full loops (540s) + 60s, so "b" is airing
+    const done = scheduleWindow(ch, now - 600_000, now).filter((a) => a.endMs <= now).reverse()
+    expect(done[0].video.youtubeId).toBe('a')
+    expect(done[0].endMs).toBe(now)
+    expect(done[1].video.youtubeId).toBe('b')
+    expect(done.every((a) => a.endMs <= now)).toBe(true)
+  })
+})

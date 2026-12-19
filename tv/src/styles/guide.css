@@ -50,7 +50,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 5;
-    background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.16) 2px 3px);
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.08) 2px 3px);
   }
   .guide-vignette {
     position: absolute;
@@ -280,8 +280,12 @@
     cursor: pointer;
     outline: none;
   }
-  .guide-row:focus-visible {
-    box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--guide-yellow);
+  .guide-row { cursor: default; }
+  .guide-chan, .guide-prog { border: 0; font: inherit; cursor: pointer; text-align: left; }
+  .guide-chan { text-align: center; position: relative; }
+  .guide-chan:focus-visible, .guide-prog:focus-visible {
+    outline: 3px solid var(--guide-yellow);
+    outline-offset: -3px;
   }
   .guide-row:hover .guide-prog { filter: brightness(1.1); }
 
@@ -313,6 +317,152 @@
     white-space: nowrap;
   }
   .guide-row.is-active .guide-chan-num { color: #fff; }
+  .guide-row.is-active .guide-chan {
+    background: linear-gradient(180deg, #2a4a8a 0%, #1a3266 100%);
+    box-shadow: inset 4px 0 0 var(--guide-yellow), inset 1px 1px 0 rgba(255,255,255,0.3), 0 1px 0 rgba(0,0,0,0.7);
+  }
+  .guide-on-tag {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--guide-yellow);
+    color: #000;
+    text-shadow: none;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+  }
+  .guide-prog-initial { margin: 0 auto; font-weight: 800; opacity: 0.85; }
+  .guide-prog { text-shadow: 2px 2px 0 #000; }
+
+  /* NOW: a yellow line down the grid at the current minute */
+  .guide-now-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--guide-gap) * 2 + var(--guide-chan-w) + (100% - var(--guide-gap) * 3 - var(--guide-chan-w)) * var(--now));
+    width: 3px;
+    margin-left: -1px;
+    background: var(--guide-yellow);
+    box-shadow: 0 0 0 1px #000, 0 0 10px rgba(245, 225, 74, 0.7);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .guide-now-tag {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--guide-yellow);
+    color: #000;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 16px;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 0 1px #000;
+  }
+
+  /* Info strip for a show that has not started */
+  .guide-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: var(--guide-gap) 0 0;
+    padding: 10px 12px;
+    background: #050d33;
+    border-top: 2px solid var(--guide-yellow);
+    font-weight: 700;
+    font-size: 15px;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .guide-info-when { color: var(--guide-yellow); }
+  .guide-info-actions { display: flex; gap: 6px; flex: none; }
+  .guide-info-actions button {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 5px;
+    background: var(--guide-yellow);
+    color: #000;
+    font: inherit;
+    font-weight: 800;
+    text-shadow: none;
+    cursor: pointer;
+  }
+  .guide-info-actions button:last-child { background: #1b2a5c; color: #fff; }
+
+  /* Title bar above the guide screen */
+  .guide-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 10px;
+  }
+  .guide-topbar-title {
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+    color: var(--guide-yellow);
+    text-shadow: 2px 2px 0 #000;
+  }
+  .guide-back {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #2a2a2e, #1a1a1d);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 #000;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .guide-back:hover { color: var(--guide-yellow); }
+  .guide-back:focus-visible { outline: 2px solid var(--guide-yellow); outline-offset: 2px; }
+
+  /* Phones: one card per channel */
+  .guide-list { display: flex; flex-direction: column; gap: 4px; padding: 4px; margin: 0; list-style: none; }
+  .guide-list-row {
+    display: grid;
+    grid-template-columns: 46px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 7px;
+    text-shadow: 2px 2px 0 #000;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.3), inset -1px -1px 0 rgba(0,0,0,0.6);
+  }
+  .guide-list-row.guide-fill-cyan   { background: linear-gradient(180deg, #3a8de0 0%, #2a74c8 100%); }
+  .guide-list-row.guide-fill-maroon { background: linear-gradient(180deg, #96222f 0%, #7a1a25 100%); }
+  .guide-list-row.guide-fill-brown  { background: linear-gradient(180deg, #74513f 0%, #5e4033 100%); }
+  .guide-list-row.is-active { box-shadow: inset 0 0 0 3px var(--guide-yellow); }
+  .guide-list-chan { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--guide-yellow); }
+  .guide-list-chan .guide-on-tag { position: static; margin-top: 3px; }
+  .guide-list-body { min-width: 0; }
+  .guide-list-name { font-weight: 800; font-size: 13px; color: var(--guide-yellow); text-transform: uppercase; letter-spacing: 0.03em; }
+  .guide-list-now { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .guide-list-next { font-size: 13px; line-height: 1.2; opacity: 0.92; margin-top: 2px; }
+  .guide-list-label { color: var(--guide-yellow); font-weight: 800; font-size: 12px; }
+  .guide-list-left { font-size: 12px; opacity: 0.85; white-space: nowrap; }
+  .guide-list-tune {
+    min-width: 72px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--guide-yellow);
+    color: #000;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-shadow: none;
+    box-shadow: 0 2px 0 #000;
+  }
+  .guide-list-tune[aria-pressed='true'] { background: #0a1a70; color: var(--guide-yellow); box-shadow: inset 0 0 0 2px var(--guide-yellow); }
 
   .guide-programs {
     position: relative;

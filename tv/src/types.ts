@@ -2,6 +2,8 @@ export interface Video {
   youtubeId: string
   title: string
   durationSeconds: number
+  /** Tampa Mixtape profile slug of the artist, when the API could match one. */
+  artistSlug?: string
 }
 
 export interface Channel {
