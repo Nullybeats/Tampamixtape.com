@@ -100,6 +100,18 @@ export function YoutubeScreen({
         </div>
       )}
 
+      {/* Waiting for a tap: hide YouTube's own paused screen behind a standby card */}
+      {powered && status === 'blocked' && !slate && (
+        <div aria-hidden className="station-standby absolute inset-0 z-[12]">
+          <p className="station-slate-mark font-display">Tampa Mixtape TV</p>
+          {channelNumber !== undefined && (
+            <p className="station-standby-chan font-led">
+              CH {channelNumber} {channelName?.toUpperCase()}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Picture vignette: the shadow mask darkens toward the corners */}
       <div aria-hidden className="tube-vignette pointer-events-none absolute inset-[2px] z-[15]" />
 

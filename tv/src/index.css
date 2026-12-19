@@ -8,6 +8,14 @@
 
   /* Night room */
   --color-night: #0b0a0f;
+
+  /* Gulf Coast Analog: the hotel room */
+  --color-seafoam: #65b9b3;
+  --color-shell: #d98985;
+  --color-sand: #e6d4b5;
+  --color-sunset: #d49b60;
+  --color-gulf: #284b5b;
+  --color-midnight: #202c35;
   --color-night-soft: #15131c;
   --color-coral: #ff656c;
   --color-coral-deep: #c2383f;
@@ -42,15 +50,6 @@
 }
 
 @layer utilities {
-  /* Atmospheric backdrop: Tampa skyline silhouette glow + neon haze */
-  .room-backdrop {
-    background:
-      radial-gradient(ellipse 70% 45% at 50% 108%, rgba(255, 101, 108, 0.28), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 15% -10%, rgba(27, 58, 92, 0.65), transparent 70%),
-      radial-gradient(ellipse 50% 35% at 90% 0%, rgba(120, 40, 90, 0.35), transparent 70%),
-      linear-gradient(180deg, #07070b 0%, #0b0a0f 45%, #14101a 100%);
-  }
-
   /* Wood grain built from gradients only */
   .wood {
     background-color: var(--color-walnut);

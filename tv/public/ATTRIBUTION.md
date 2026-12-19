@@ -40,14 +40,9 @@ All from ambientCG (https://ambientcg.com), created by Lennart Demes, released u
 - rawpixel "public domain" PNG cutouts (via Openverse) are only served as 1300px previews with the checkerboard baked in; full transparent files are login-gated.
 - No CC0 Polaroid frame or masking-tape PNG of usable quality was found.
 
-## Studio backdrop
+## Hotel room
 
-Downloaded 2026-12-15. Each photo was resized to 2400px wide, lightly gaussian-blurred (depth-of-field look, better compression) and exported as JPEG q78; the matching `-tiny.jpg` is a 24px-wide LQIP placeholder derived from the same file. The Unsplash License (https://unsplash.com/license) and Pexels License (https://www.pexels.com/license/) both permit commercial use without attribution; credits are recorded anyway.
-
-| File | Source | Author | License | Notes |
-|---|---|---|---|---|
-| `bg-studio-warm-bokeh.jpg` (+ `-tiny`) | https://www.pexels.com/photo/a-background-with-blurry-warm-colored-lights-19278647/ | Efrem Efre (https://www.pexels.com/@efrem-efre-2786187/) | Pexels License | Warm orange bokeh over a dark teal field; main backdrop candidate |
-| `bg-studio-stage-gels.jpg` (+ `-tiny`) | https://unsplash.com/photos/yellow-pink-and-blue-lights-CCTFUpja7mo | Diane Picchiottino (https://unsplash.com/@diane_soko) | Unsplash License | Out-of-focus concert stage, deep blue with cyan, orange and magenta gel lights; candidate for the lights-off state |
+The room (plaster, window light, palm shadows, lamp) is drawn in CSS and SVG; it uses no photographs. The studio backdrop photos used before 2026-12-19 were removed.
 
 ## Television set
 

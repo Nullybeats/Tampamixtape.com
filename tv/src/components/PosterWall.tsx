@@ -82,6 +82,11 @@ const posters: Poster[] = [
           <div className="squiggle" aria-hidden />
           <p className="font-marker text-[9px] leading-tight text-[#1a1026]/85 sm:text-[11px]">who's climbing this week?</p>
         </div>
+        {/* Postcard stamp and postmark: a souvenir from Tampa Bay */}
+        <span className="postcard-stamp" aria-hidden>
+          <span>TAMPA BAY</span>
+          <b>33¢</b>
+        </span>
       </div>
     ),
   },
@@ -95,6 +100,9 @@ const posters: Poster[] = [
     className: 'poster-sheet poster-sheet--aged aspect-[11/17] w-[120px] sm:w-[160px]',
     render: () => (
       <div className="poster-content flex h-full flex-col p-3 text-[#1b1b1b] sm:p-4">
+        <p className="hotel-letterhead" aria-hidden>
+          Gulf Breeze Motor Inn &middot; Front Desk
+        </p>
         <p className="font-typewriter text-[22px] leading-none tracking-tight sm:text-[30px]">TONIGHT</p>
         <p className="font-typewriter text-[10px] leading-tight uppercase tracking-[0.2em] sm:text-[12px]">in the Bay</p>
         <p className="-rotate-3 mt-1 font-marker text-[13px] leading-none text-[#1b2a6b] sm:text-[16px]">every nite!</p>
@@ -169,6 +177,19 @@ export function PosterWall({ className = '', variant = 'wall' }: { className?: s
           )}
         </motion.a>
       ))}
+      {variant === 'side' && <DoNotDisturb />}
+    </div>
+  )
+}
+
+/** A door hanger left on the dresser's end of the wall. Decoration only. */
+function DoNotDisturb() {
+  return (
+    <div className="dnd-hanger" aria-hidden>
+      <span className="dnd-hole" />
+      <p className="dnd-please">Please</p>
+      <p className="dnd-main">Do Not Disturb</p>
+      <p className="dnd-sub">TV in progress</p>
     </div>
   )
 }

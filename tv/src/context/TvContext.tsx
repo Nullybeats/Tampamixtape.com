@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useYoutubePlayer, type PlayerControls } from '../hooks/useYoutubePlayer'
 import { track, type TuneVia } from '../lib/analytics'
 import * as sfx from '../lib/sfx'
+import { daylightAt, type Daylight } from '../lib/daylight'
 import type { Channel, Premiere } from '../types'
 
 export const STATIC_MS = 300
@@ -34,9 +35,13 @@ export interface TvState {
   locked: boolean
   /** The scheduled or airing premiere, if any. */
   premiere: Premiere | null
-  /** Room lamp/neon on. */
+  /** Room lights follow the sun over Tampa (true) or are switched off (false). */
   lights: boolean
   toggleLights: () => void
+  /** Time of day in Tampa right now. */
+  daylight: Daylight
+  /** What the room looks like: the time of day, or night when the lights are off. */
+  scene: Daylight
   /** Bigger set, room dressing hidden. */
   theater: boolean
   toggleTheater: () => void
@@ -86,7 +91,24 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
   const [burst, setBurst] = useState(false)
   const [badge, setBadge] = useState(true)
   const [interacted, setInteracted] = useState(false)
-  const [lights, setLights] = useState(true)
+  const [lights, setLights] = useState(() => {
+    try {
+      return window.localStorage.getItem('tmtv:lights') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  // ?light=golden previews a time of day (for reviewing the room); otherwise follow the clock.
+  const forcedLight = useMemo(() => {
+    const q = new URLSearchParams(window.location.search).get('light')
+    return q && ['morning', 'afternoon', 'golden', 'evening', 'night'].includes(q) ? (q as Daylight) : null
+  }, [])
+  const [daylight, setDaylight] = useState<Daylight>(() => forcedLight ?? daylightAt(Date.now()))
+  useEffect(() => {
+    if (forcedLight) return
+    const id = window.setInterval(() => setDaylight(daylightAt(Date.now())), 60_000)
+    return () => window.clearInterval(id)
+  }, [forcedLight])
   const [theater, setTheater] = useState(() => readFlag('tmtv:theater'))
   const [cleanPicture, setCleanPicture] = useState(() => readFlag('tmtv:clean'))
   const [fullscreen, setFullscreen] = useState(false)
@@ -209,7 +231,14 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
 
   const toggleLights = useCallback(() => {
     sfx.softClick()
-    setLights((l) => !l)
+    setLights((l) => {
+      try {
+        window.localStorage.setItem('tmtv:lights', l ? 'off' : 'auto')
+      } catch {
+        /* ignore */
+      }
+      return !l
+    })
   }, [])
 
   const toggleTheater = useCallback(() => {
@@ -334,6 +363,8 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
       premiere,
       lights,
       toggleLights,
+      daylight,
+      scene: lights ? daylight : 'night',
       theater,
       toggleTheater,
       cleanPicture,
@@ -344,7 +375,7 @@ export function TvProvider({ channels, activeNumber, onTune, locked = false, pre
       fullscreenRef,
       player,
     }),
-    [channels, channel, activeNumber, tune, step, powered, togglePower, paused, togglePause, player, setVolume, toggleMute, interacted, unmuteFromGesture, burst, badge, locked, premiere, lights, toggleLights, theater, toggleTheater, cleanPicture, toggleCleanPicture, canFullscreen, fullscreen, toggleFullscreen],
+    [channels, channel, activeNumber, tune, step, powered, togglePower, paused, togglePause, player, setVolume, toggleMute, interacted, unmuteFromGesture, burst, badge, locked, premiere, lights, toggleLights, daylight, theater, toggleTheater, cleanPicture, toggleCleanPicture, canFullscreen, fullscreen, toggleFullscreen],
   )
 
   return <TvContext.Provider value={value}>{children}</TvContext.Provider>

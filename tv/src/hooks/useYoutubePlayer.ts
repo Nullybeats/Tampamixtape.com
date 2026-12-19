@@ -45,6 +45,8 @@ const SOUND_KEY = 'tmtv:sound'
 const SKIP_DELAY_MS = 1800
 /** A load that has not started playing by now gets a second look. */
 const WATCHDOG_MS = 12_000
+/** When to decide that the browser is holding playback for a tap. */
+const BLOCKED_MS = 4_000
 
 function readNumber(key: string, fallback: number): number {
   try {
@@ -173,27 +175,46 @@ export function useYoutubePlayer({ channel, powered, paused, onVideoChange, onEr
     [skipFrom],
   )
 
+  /**
+   * Two looks at a load. After a few seconds: a player that never started (or
+   * that YouTube paused on its own) means the browser blocked autoplay, unless
+   * something already played, in which case this video is broken. After the
+   * long wait: a load still buffering gets one retry at the live point, then
+   * it is skipped.
+   */
   function armWatchdog() {
     if (watchdogRef.current) window.clearTimeout(watchdogRef.current)
-    watchdogRef.current = window.setTimeout(() => {
+    const check = (final: boolean) => {
       const player = playerRef.current
       if (!player || !activeRef.current || document.visibilityState !== 'visible') return
       const state = player.getPlayerState()
       if (state === YT.PlayerState.PLAYING) return
-      if (state === YT.PlayerState.UNSTARTED || state === YT.PlayerState.CUED) {
-        if (canPlayRef.current) fail(-2)
-        // Never started and nothing has played yet: the browser wants a tap first.
-        else setStatus('blocked')
+      if (state === YT.PlayerState.UNSTARTED || state === YT.PlayerState.CUED || state === YT.PlayerState.PAUSED) {
+        if (!canPlayRef.current) {
+          setStatus('blocked')
+          // A first load can also stall before any media arrives: reload once at the live point.
+          if (final && !retriedRef.current) {
+            retriedRef.current = true
+            syncToClock()
+            return
+          }
+        } else if (state === YT.PlayerState.PAUSED) player.playVideo()
+        else if (final) fail(-2)
+        if (!final) watchdogRef.current = window.setTimeout(() => check(true), WATCHDOG_MS - BLOCKED_MS)
         return
       }
-      // Stuck buffering: try the live point once, then give up on this video.
+      if (!final) {
+        watchdogRef.current = window.setTimeout(() => check(true), WATCHDOG_MS - BLOCKED_MS)
+        return
+      }
       if (!retriedRef.current) {
         retriedRef.current = true
         syncToClock()
       } else {
         fail(-1)
       }
-    }, WATCHDOG_MS)
+    }
+    watchdogRef.current = window.setTimeout(() => check(false), BLOCKED_MS)
   }
 
   // Create the player once the mount node and a channel exist. The player gets
@@ -219,7 +240,7 @@ export function useYoutubePlayer({ channel, powered, paused, onVideoChange, onEr
       videoId: np.current.youtubeId,
       startSeconds: np.startSeconds,
       onStateChange: (state, player) => {
-        if (state === YT.PlayerState.PLAYING) {
+            if (state === YT.PlayerState.PLAYING) {
           // YouTube turns on auto-captions for some viewers; they cover the picture and the artist card.
           try {
             const p = player as unknown as { unloadModule?: (m: string) => void; setOption?: (m: string, k: string, v: unknown) => void }

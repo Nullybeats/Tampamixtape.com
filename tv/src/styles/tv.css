@@ -719,6 +719,17 @@
     border-radius: 4px;
   }
 
+  .station-standby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding-top: 14%;
+    background: radial-gradient(ellipse 80% 70% at 50% 40%, #1d3a46 0%, #0d1a22 70%, #070d12 100%);
+  }
+  .station-standby-chan { font-size: clamp(0.9rem, 2.2vw, 1.4rem); color: #6ff0e6; letter-spacing: 0.14em; }
+
   /* ---------- Lower third ---------- */
   .lower-third {
     transition: opacity 0.5s ease, transform 0.5s ease;
@@ -780,4 +791,32 @@
   @media (max-width: 767px) {
     .tv-set .tv-desk { display: none; }
   }
+}
+
+@layer utilities {
+  /* ---------- The hotel dresser the set stands on ----------
+   * Oak top with a lit front lip, then the drawer fronts falling into shade. */
+  .tv-set .tv-desk {
+    bottom: -150px;
+    width: min(1500px, 100vw);
+    height: 150px;
+    background:
+      linear-gradient(180deg, rgba(255, 226, 180, 0.28) 0px, rgba(255, 226, 180, 0) 3px),
+      linear-gradient(180deg, transparent 0 18px, rgba(0, 0, 0, 0.55) 18px 20px, transparent 20px),
+      /* drawer seams and brass pulls */
+      linear-gradient(90deg, transparent 0 calc(50% - 1px), rgba(0, 0, 0, 0.45) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+      radial-gradient(circle 5px at 22% 64px, #e8c77d 0 3px, #8a6a2a 4px, transparent 5px),
+      radial-gradient(circle 5px at 78% 64px, #e8c77d 0 3px, #8a6a2a 4px, transparent 5px),
+      linear-gradient(180deg, rgba(0, 0, 0, 0) 20px, rgba(0, 0, 0, 0.25) 60%, rgba(8, 14, 18, 0.85) 100%),
+      url('/assets/tex-wood-veneer-walnut.jpg') center top / 720px auto repeat,
+      #6b4a2e;
+    border-radius: 3px 3px 0 0;
+    box-shadow: 0 -2px 0 rgba(255, 220, 170, 0.18), 0 -30px 60px -20px rgba(0, 0, 0, 0.35);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  }
+  .tv-set .tv-desk::before { opacity: 0.6; }
+  .room[data-lights='false'] .tv-set .tv-desk { filter: brightness(0.55); }
+  .room[data-scene='night'] .tv-set .tv-desk { filter: brightness(0.7) saturate(0.85); }
+  .tv-set .tv-desk-edge { opacity: 0.5; }
 }
