@@ -949,7 +949,7 @@ router.post('/tv/channels', requireAdmin, async (req, res) => {
 // PATCH /api/admin/tv/channels/:id - edit number/name/description/active/sortOrder
 router.patch('/tv/channels/:id', requireAdmin, async (req, res) => {
   try {
-    const { number, name, description, isActive, sortOrder } = req.body || {};
+    const { number, name, description, isActive, sortOrder, autoShuffle } = req.body || {};
     const data = {};
     if (number !== undefined) {
       const num = parseInt(number, 10);
@@ -968,6 +968,7 @@ router.patch('/tv/channels/:id', requireAdmin, async (req, res) => {
       data.description = typeof description === 'string' ? description.trim().slice(0, 300) || null : null;
     }
     if (isActive !== undefined) data.isActive = !!isActive;
+    if (autoShuffle !== undefined) data.autoShuffle = !!autoShuffle;
     if (sortOrder !== undefined) {
       const so = parseInt(sortOrder, 10);
       if (Number.isInteger(so)) data.sortOrder = so;
@@ -980,6 +981,22 @@ router.patch('/tv/channels/:id', requireAdmin, async (req, res) => {
     if (error.code === 'P2025') return tvChannelNotFound(res);
     console.error('Admin update TV channel error:', error);
     res.status(500).json({ error: 'Failed to update channel' });
+  }
+});
+
+// POST /api/admin/tv/channels/:id/shuffle - put the channel's videos in a new random order
+router.post('/tv/channels/:id/shuffle', requireAdmin, async (req, res) => {
+  try {
+    const exists = await prisma.tvChannel.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!exists) return tvChannelNotFound(res);
+    const { shuffleChannel } = require('../services/tvShuffle');
+    await shuffleChannel(req.params.id);
+    invalidateTvCache();
+    const channel = await prisma.tvChannel.findUnique({ where: { id: req.params.id }, include: TV_CHANNEL_INCLUDE });
+    res.json({ channel });
+  } catch (error) {
+    console.error('Admin shuffle TV channel error:', error);
+    res.status(500).json({ error: 'Failed to shuffle channel' });
   }
 });
 

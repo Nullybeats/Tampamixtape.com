@@ -224,6 +224,9 @@ model TvChannel {
   description String?
   sortOrder   Int       @default(0)
   isActive    Boolean   @default(true)
+  /// Reshuffle the video order once a week (checked when the lineup is served)
+  autoShuffle Boolean   @default(false)
+  shuffledAt  DateTime?
   videos      TvVideo[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

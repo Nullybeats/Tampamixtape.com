@@ -1,6 +1,7 @@
 const express = require('express');
 const prisma = require('../services/db');
 const cache = require('../services/cache');
+const { shuffleDueChannels } = require('../services/tvShuffle');
 
 const router = express.Router();
 
@@ -78,6 +79,13 @@ router.get('/channels', async (req, res) => {
     if (cached) {
       res.set('Cache-Control', `public, max-age=${CACHE_TTL_SECONDS}`);
       return res.json(cached);
+    }
+
+    // Weekly auto shuffle runs here, on a cache miss, so it happens even after the server sleeps.
+    try {
+      await shuffleDueChannels();
+    } catch (err) {
+      console.error('TV weekly shuffle failed:', err.message);
     }
 
     const channels = await prisma.tvChannel.findMany({

@@ -24,6 +24,7 @@ import {
   EyeOff,
   Megaphone,
   Radio,
+  Dices,
 } from 'lucide-react'
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '')
@@ -456,6 +457,20 @@ function ChannelCard({ channel, authed, onChange, onDelete }) {
     }
   }
 
+  const [shuffling, setShuffling] = useState(false)
+  const shuffle = async () => {
+    setShuffling(true)
+    try {
+      const res = await authed(`/tv/channels/${channel.id}/shuffle`, { method: 'POST' })
+      onChange(res.channel)
+      toast.success(`Channel ${channel.number} shuffled`)
+    } catch (e) {
+      toast.error(e.message)
+    } finally {
+      setShuffling(false)
+    }
+  }
+
   const saveDetails = async () => {
     if (await patchChannel(draft)) {
       setEditing(false)
@@ -581,6 +596,11 @@ function ChannelCard({ channel, authed, onChange, onDelete }) {
                   <Badge variant="secondary">{channel.videos.length} videos</Badge>
                   <Badge variant="secondary">{formatDuration(totalSeconds)} loop</Badge>
                   {!channel.isActive && <Badge variant="outline">Hidden from TV</Badge>}
+                  {channel.shuffledAt && (
+                    <Badge variant="outline">
+                      Shuffled {new Date(channel.shuffledAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
@@ -596,6 +616,22 @@ function ChannelCard({ channel, authed, onChange, onDelete }) {
                 aria-label="Channel active"
               />
             </div>
+            <div
+              className="flex items-center gap-2 pr-2 text-xs text-muted-foreground"
+              title="Put this channel's videos in a new random order once a week"
+            >
+              <span>Weekly shuffle</span>
+              <Switch
+                checked={Boolean(channel.autoShuffle)}
+                disabled={saving}
+                onCheckedChange={async (checked) => {
+                  if (await patchChannel({ autoShuffle: checked })) {
+                    toast.success(checked ? `Channel ${channel.number} will reshuffle every week` : 'Weekly shuffle off')
+                  }
+                }}
+                aria-label="Shuffle weekly"
+              />
+            </div>
             {editing ? (
               <>
                 <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={saving} aria-label="Cancel">
@@ -607,6 +643,16 @@ function ChannelCard({ channel, authed, onChange, onDelete }) {
               </>
             ) : (
               <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={shuffle}
+                  disabled={shuffling || channel.videos.length < 2}
+                  title="Shuffle the videos now"
+                  aria-label="Shuffle the videos now"
+                >
+                  {shuffling ? <Loader2 className="w-4 h-4 animate-spin" /> : <Dices className="w-4 h-4" />}
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"
