@@ -1,64 +1,19 @@
-import { useMemo, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTv } from '../context/TvContext'
 import '../styles/wall.css'
 
-/** One palm frond as SVG paths: a drooping rib with leaflets fanning off both sides. */
-function frond(x: number, y: number, angleDeg: number, length: number, droop: number): string {
-  const a = (angleDeg * Math.PI) / 180
-  const point = (t: number) => {
-    // The rib bends downward toward the tip.
-    const bend = droop * t * t
-    return [x + Math.cos(a) * length * t, y + Math.sin(a) * length * t + bend * length * 0.35] as const
-  }
-  const [tx, ty] = point(1)
-  const [mx, my] = point(0.5)
-  let d = `M${x},${y} Q${mx},${my} ${tx},${ty} `
-  for (let t = 0.08; t < 0.98; t += 0.035) {
-    const [px, py] = point(t)
-    const leaf = length * 0.36 * (1 - t * 0.7)
-    for (const side of [-1, 1]) {
-      const la = a + side * (1.05 - t * 0.35)
-      const ex = px + Math.cos(la) * leaf
-      const ey = py + Math.sin(la) * leaf + leaf * 0.45
-      const cx = px + Math.cos(la) * leaf * 0.5
-      const cy = py + Math.sin(la) * leaf * 0.5
-      d += `M${px.toFixed(1)},${py.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} `
-    }
-  }
-  return d
-}
-
-function PalmShadow() {
-  const d = useMemo(
-    () =>
-      [
-        frond(90, 40, 10, 360, 0.9),
-        frond(80, 50, 40, 330, 0.8),
-        frond(70, 30, -20, 300, 1.1),
-        frond(100, 60, 70, 260, 0.6),
-        frond(60, 45, -55, 240, 1.0),
-      ].join(' '),
-    [],
-  )
-  return (
-    <svg className="hotel-palm" viewBox="0 0 520 480" preserveAspectRatio="xMidYMid meet" aria-hidden>
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 /**
- * A Gulf Coast hotel room, late 90s: striped vinyl wallpaper over plaster,
- * a wave-scroll border on a painted chair rail, beadboard below, in seafoam and sand,
- * afternoon light coming through the blinds with palm shadows moving in it,
- * a bedside lamp for the evening. The light follows the sun over Tampa
- * (see lib/daylight.ts); with the lights off it is the TV, the neon and the
- * night outside. One photo: a grey plaster detail tile (tex-hotel-plaster.jpg); the rest is CSS.
+ * A Gulf Coast hotel room: old rose-stripe wallpaper with a rose frieze on a
+ * walnut chair rail, painted beadboard below, and the palm outside throwing
+ * its shadow through the blinds. The materials are real scans and photos
+ * (public/assets/wall-*, credited in ATTRIBUTION.md); CSS only lights them.
+ * The light follows the sun over Tampa (lib/daylight.ts): one multiply layer
+ * carries the time of day, then window sun, lamp, colour grade and, after
+ * dark, the screen's glow. With the lights off it is the TV and the neon.
  *
- * Layer stack inside the isolated room: 0 wall (fixed: paper, wainscot, rail, plaster, window
- * light, palm shadow, lamp, colour grade), 2 depth band below the first
- * screen, 4 vignette (fixed), 10 content, 20 grain (fixed, normal blend: it
- * sits above the YouTube iframe).
+ * Layer stack inside the isolated room: 0 wall (fixed), 2 depth band below
+ * the first screen, 4 vignette (fixed), 10 content, 20 grain (fixed, normal
+ * blend: it sits above the YouTube iframe).
  */
 export function Room({ children }: { children: ReactNode }) {
   const { lights, scene } = useTv()
@@ -71,8 +26,9 @@ export function Room({ children }: { children: ReactNode }) {
         <div className="hotel-rail" />
         <div className="hotel-plaster" />
         <div className="hotel-contact" />
+        <div className="hotel-light" />
         <div className="hotel-sun">
-          <PalmShadow />
+          <div className="hotel-palm" />
         </div>
         <div className="hotel-lamp" />
         <div className="hotel-grade" />

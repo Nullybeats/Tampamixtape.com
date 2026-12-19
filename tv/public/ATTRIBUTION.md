@@ -42,11 +42,17 @@ All from ambientCG (https://ambientcg.com), created by Lennart Demes, released u
 
 ## Hotel room
 
-The room (striped wallpaper, wave-scroll border, chair rail, beadboard, window light, palm shadows, lamp, screen glow) is drawn in CSS and SVG. The studio backdrop photos used before 2026-12-19 were removed.
+The wall is built from real scans and photos; CSS only lights them (time of day, window sun, lamp, screen glow). The studio backdrop photos used before 2026-12-19 were removed.
 
 | File | Source | Author | License | Notes |
 |---|---|---|---|---|
-| `assets/tex-hotel-plaster.jpg` | [White Plaster 02](https://polyhaven.com/a/white_plaster_02), Poly Haven | Poly Haven | CC0 | Diffuse map, greyscale, low frequencies removed, 512px; used as an overlay for surface detail |
+| `assets/wall-hotel-paper.webp` | [Sidewall sample, 1906–08](https://collection.cooperhewitt.org/view/objects/asitem/id/182751), Cooper Hewitt, Smithsonian Design Museum (CHSDM chw844) | Unknown manufacturer | CC0 (Smithsonian Open Access) | One half-drop repeat cropped from the scan, edges blended, uneven lighting flattened, 720px |
+| `assets/wall-hotel-frieze.webp` | [Frieze, 1905–15](https://collection.cooperhewitt.org/view/objects/asitem/id/161236), Cooper Hewitt, Smithsonian Design Museum | Robert Graves Co., New York | CC0 (Smithsonian Open Access) | One horizontal repeat between the gold lines, 180px tall |
+| `assets/wall-hotel-beadboard.webp` | [White Planks Clean](https://polyhaven.com/a/white_planks_clean), Poly Haven | Poly Haven | CC0 | Diffuse map, lighting flattened, 768px |
+| `assets/tex-hotel-plaster.jpg` | [White Plaster 02](https://polyhaven.com/a/white_plaster_02), Poly Haven | Poly Haven | CC0 | Diffuse map, greyscale, low frequencies removed, 512px; overlay for surface detail |
+| `assets/wall-palm-shadow.png` | [A silhouette of coconut tree leaves against the setting sun](https://commons.wikimedia.org/wiki/File:A_silhouette_of_coconut_tree_leaves_against_the_setting_sun.jpg), Wikimedia Commons | Wrishi2004 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Frond keyed to an alpha mask; this derived file is shared under CC BY-SA 4.0 |
+
+The chair rail reuses `assets/tex-wood-veneer-walnut.jpg` (see Textures).
 
 ## Television set
 
